@@ -259,7 +259,10 @@ async fn the_list_view_shows_names_and_filters_by_status(app: Application) {
         .iter()
         .map(|row| row["DT_RowId"].as_u64().unwrap())
         .collect();
-    assert!(ids.contains(&pending.id) && !ids.contains(&cancelled.id), "the demo data is there too");
+    assert!(
+        ids.contains(&pending.id) && !ids.contains(&cancelled.id),
+        "the demo data is there too"
+    );
     assert_eq!(schema["createUrl"], json!(null), "nothing is created from the list");
     assert_eq!(schema["deleteUrl"], json!(null));
 }

@@ -3,4 +3,5 @@ pub mod crud;
 pub mod home;
 pub mod inventory;
 pub mod operation;
+pub mod reports;
 pub mod welcome;

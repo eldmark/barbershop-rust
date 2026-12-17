@@ -7,6 +7,7 @@ use laravel::prelude::*;
 use crate::http::handlers::catalogs::services;
 use crate::http::handlers::inventory::{categories, products, restock, suppliers};
 use crate::http::handlers::operation::{invoices, reservations, sales};
+use crate::http::handlers::reports::dashboard;
 use crate::models::User;
 
 type Acl = Cancerbero<User>;
@@ -47,4 +48,6 @@ pub fn routes(route: &mut Router) {
     route.post("/operation/sales", sales::store);
     route.get("/operation/sales/{id}", sales::detail);
     route.delete("/operation/sales/{id}", sales::destroy);
+
+    route.get("/reports/dashboard", dashboard::index);
 }

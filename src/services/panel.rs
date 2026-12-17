@@ -111,7 +111,7 @@ pub struct SaleLine {
     pub subtotal: Decimal,
 }
 
-/// A sale with its lines.
+/// A sale with its item.
 #[derive(Debug, Serialize)]
 pub struct SaleView {
     pub sale: SaleHeader,
@@ -138,16 +138,16 @@ pub async fn sale(id: u64) -> laravel::Result<Option<SaleView>> {
         return Ok(None);
     };
     let products = db::query!(
-        "SELECT products.name, lines.quantity, lines.unit_price, lines.quantity * lines.unit_price AS subtotal
-         FROM sale_detail_products lines JOIN products ON products.id = lines.product_id
-         WHERE lines.sale_id = {id} ORDER BY lines.id"
+        "SELECT products.name, item.quantity, item.unit_price, item.quantity * item.unit_price AS subtotal
+         FROM sale_detail_products item JOIN products ON products.id = item.product_id
+         WHERE item.sale_id = {id} ORDER BY item.id"
     )
     .select_as::<SaleLine>()
     .await?;
     let services = db::query!(
-        "SELECT services.name, lines.quantity, lines.unit_price, lines.quantity * lines.unit_price AS subtotal
-         FROM sale_detail_services lines JOIN services ON services.id = lines.service_id
-         WHERE lines.sale_id = {id} ORDER BY lines.id"
+        "SELECT services.name, item.quantity, item.unit_price, item.quantity * item.unit_price AS subtotal
+         FROM sale_detail_services item JOIN services ON services.id = item.service_id
+         WHERE item.sale_id = {id} ORDER BY item.id"
     )
     .select_as::<SaleLine>()
     .await?;
@@ -157,4 +157,129 @@ pub async fn sale(id: u64) -> laravel::Result<Option<SaleView>> {
         products,
         services,
     }))
+}
+
+/// A product with this many units or fewer is low on stock.
+pub const LOW_STOCK: i32 = 5;
+
+#[derive(Debug, Serialize, FromRow)]
+pub struct LowStock {
+    pub name: String,
+    pub stock: i32,
+}
+
+/// Something sold, with the units sold over the window.
+#[derive(Debug, Serialize, FromRow)]
+pub struct Ranked {
+    pub name: String,
+    pub units: i64,
+}
+
+#[derive(Debug, Serialize, FromRow)]
+pub struct DayRevenue {
+    pub date: String,
+    pub total: Decimal,
+}
+
+/// What the dashboard shows for one day.
+#[derive(Debug, Serialize)]
+pub struct Dashboard {
+    pub date: String,
+    pub revenue_today: Decimal,
+    pub sales_today: i64,
+    /// Today's reservations that are not cancelled.
+    pub reservations_today: i64,
+    /// Today's reservations still waiting.
+    pub pending_today: i64,
+    pub low_stock_count: i64,
+    pub low_stock_threshold: i32,
+    /// The ten lowest.
+    pub low_stock: Vec<LowStock>,
+    /// The five best sellers of the last 30 days.
+    pub top_products: Vec<Ranked>,
+    pub top_services: Vec<Ranked>,
+    /// The last 14 days, today last, with zeros for quiet days.
+    pub revenue_days: Vec<DayRevenue>,
+}
+
+/// The dashboard of `today`. Voided sales never count.
+///
+/// # Errors
+///
+/// Fails when the database does.
+pub async fn dashboard(today: Date) -> laravel::Result<Dashboard> {
+    let revenue_today =
+        db::query!("SELECT COALESCE(SUM(total), 0) FROM sales WHERE date = {today} AND deleted_at IS NULL")
+            .scalar::<Decimal>()
+            .await?
+            .unwrap_or_default();
+    let sales_today = db::query!("SELECT COUNT(*) FROM sales WHERE date = {today} AND deleted_at IS NULL")
+        .scalar::<i64>()
+        .await?
+        .unwrap_or(0);
+    let reservations_today = db::query!(
+        "SELECT COUNT(*) FROM reservations WHERE date = {today} AND deleted_at IS NULL AND status <> 'cancelled'"
+    )
+    .scalar::<i64>()
+    .await?
+    .unwrap_or(0);
+    let pending_today = db::query!(
+        "SELECT COUNT(*) FROM reservations WHERE date = {today} AND deleted_at IS NULL AND status = 'pending'"
+    )
+    .scalar::<i64>()
+    .await?
+    .unwrap_or(0);
+    let low_stock_count = db::query!("SELECT COUNT(*) FROM products WHERE deleted_at IS NULL AND stock <= {LOW_STOCK}")
+        .scalar::<i64>()
+        .await?
+        .unwrap_or(0);
+    let low_stock = db::query!(
+        "SELECT name, stock FROM products WHERE deleted_at IS NULL AND stock <= {LOW_STOCK}
+         ORDER BY stock, name LIMIT 10"
+    )
+    .select_as::<LowStock>()
+    .await?;
+    let top_products = db::query!(
+        "SELECT products.name, CAST(SUM(item.quantity) AS SIGNED) AS units FROM sale_detail_products item
+         JOIN sales ON sales.id = item.sale_id AND sales.deleted_at IS NULL
+              AND sales.date > DATE_SUB({today}, INTERVAL 30 DAY) AND sales.date <= {today}
+         JOIN products ON products.id = item.product_id
+         GROUP BY products.id, products.name ORDER BY units DESC, products.name LIMIT 5"
+    )
+    .select_as::<Ranked>()
+    .await?;
+    let top_services = db::query!(
+        "SELECT services.name, CAST(SUM(item.quantity) AS SIGNED) AS units FROM sale_detail_services item
+         JOIN sales ON sales.id = item.sale_id AND sales.deleted_at IS NULL
+              AND sales.date > DATE_SUB({today}, INTERVAL 30 DAY) AND sales.date <= {today}
+         JOIN services ON services.id = item.service_id
+         GROUP BY services.id, services.name ORDER BY units DESC, services.name LIMIT 5"
+    )
+    .select_as::<Ranked>()
+    .await?;
+    let revenue_days = db::query!(
+        "WITH RECURSIVE days (day) AS (
+             SELECT DATE(DATE_SUB({today}, INTERVAL 13 DAY))
+             UNION ALL SELECT DATE(DATE_ADD(day, INTERVAL 1 DAY)) FROM days WHERE day < {today}
+         )
+         SELECT DATE_FORMAT(days.day, '%Y-%m-%d') AS date, CAST(COALESCE(SUM(sales.total), 0) AS DECIMAL(12, 2)) AS total
+         FROM days LEFT JOIN sales ON sales.date = days.day AND sales.deleted_at IS NULL
+         GROUP BY days.day ORDER BY days.day"
+    )
+    .select_as::<DayRevenue>()
+    .await?;
+
+    Ok(Dashboard {
+        date: today.to_string(),
+        revenue_today,
+        sales_today,
+        reservations_today,
+        pending_today,
+        low_stock_count,
+        low_stock_threshold: LOW_STOCK,
+        low_stock,
+        top_products,
+        top_services,
+        revenue_days,
+    })
 }
