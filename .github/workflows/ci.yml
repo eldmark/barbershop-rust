@@ -65,6 +65,9 @@ jobs:
     frontend:
         name: Frontend
         runs-on: ubuntu-latest
+        env:
+            # laravel-vite-plugin refuses to load in CI; vitest only needs the config.
+            LARAVEL_BYPASS_ENV_CHECK: 1
         steps:
             - uses: actions/checkout@v7
 
