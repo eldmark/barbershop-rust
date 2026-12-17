@@ -4,7 +4,7 @@ mod common;
 
 use app::models::{Category, Product, Service, Supplier};
 use laravel::testing::prelude::*;
-use serde_json::json;
+use serde_json::{Value, json};
 
 /// Who may open each screen (the matrix of docs/parity.md); everyone else gets 401.
 const READERS: &[(&str, &[&str])] = &[
@@ -254,4 +254,58 @@ async fn restocking_rejects_a_bad_quantity_and_an_unknown_product(app: Applicati
         .await
         .assert_status(404);
     assert_eq!(common::stock_of(&gel).await, 5);
+}
+
+#[laravel::test]
+async fn each_product_has_its_own_low_stock_threshold_defaulting_to_five(app: Application) {
+    let admin = common::user_with_role("a@x.com", "admin").await;
+    let category = laravel::model::create!(Category { name: "Pomadas" }).await.unwrap();
+    let supplier = laravel::model::create!(Supplier { name: "Proveedor Uno" })
+        .await
+        .unwrap();
+    let body = |name: &str, extra: Value| {
+        let mut body = json!({"name": name, "price": "12.00", "category_id": category.id, "supplier_id": supplier.id});
+        body.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        body
+    };
+
+    for (name, extra) in [("Por defecto", json!({})), ("Con mínimo", json!({"min_stock": 20}))] {
+        app.post("/inventory/products")
+            .json(body(name, extra))
+            .acting_as(&admin)
+            .await
+            .assert_ok();
+    }
+    let min_of = async |name: &str| {
+        Product::query()
+            .filter(Product::name.eq(name))
+            .first()
+            .await
+            .unwrap()
+            .unwrap()
+            .min_stock
+    };
+    assert_eq!(min_of("Por defecto").await, 5);
+    assert_eq!(min_of("Con mínimo").await, 20);
+
+    let id = Product::query()
+        .filter(Product::name.eq("Con mínimo"))
+        .first()
+        .await
+        .unwrap()
+        .unwrap()
+        .id;
+    app.put(format!("/inventory/products/{id}"))
+        .json(body("Con mínimo", json!({"min_stock": 8})))
+        .acting_as(&admin)
+        .await
+        .assert_ok();
+    assert_eq!(min_of("Con mínimo").await, 8);
+
+    app.post("/inventory/products/data")
+        .json(json!({"draw": 1, "start": 0, "length": 100}))
+        .acting_as(&admin)
+        .await
+        .assert_ok()
+        .assert_see("Bajo");
 }

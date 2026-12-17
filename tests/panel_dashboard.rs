@@ -145,3 +145,26 @@ async fn the_page_hands_the_numbers_to_vue_as_json(app: Application) {
         assert!(page.contains(key), "{key} is in the props");
     }
 }
+
+#[laravel::test]
+async fn low_stock_follows_each_products_own_minimum(_app: Application) {
+    let today = civil::date(2031, 3, 10);
+    let busy = common::product("Shampoo", "9.00", 10).await;
+    let rare = common::product("Aceite", "9.00", 3).await;
+    laravel::db::query!("UPDATE products SET min_stock = 20 WHERE id = {busy.id}")
+        .statement()
+        .await
+        .unwrap();
+    laravel::db::query!("UPDATE products SET min_stock = 2 WHERE id = {rare.id}")
+        .statement()
+        .await
+        .unwrap();
+
+    let board = panel::dashboard(today).await.unwrap();
+
+    assert!(board.low_stock.iter().any(|p| p.name == "Shampoo" && p.min_stock == 20));
+    assert!(
+        !board.low_stock.iter().any(|p| p.name == "Aceite"),
+        "3 units is fine for a minimum of 2"
+    );
+}

@@ -113,8 +113,8 @@ describe('the agenda', () => {
 describe('the dashboard', () => {
     it('shows the numbers and one bar per day', () => {
         const board = {
-            revenue_today: '98.00', sales_today: 2, reservations_today: 2, pending_today: 1, low_stock_count: 1, low_stock_threshold: 5,
-            low_stock: [{ name: 'Cera', stock: 2 }], top_products: [{ name: 'Gel', units: 4 }], top_services: [],
+            revenue_today: '98.00', sales_today: 2, reservations_today: 2, pending_today: 1, low_stock_count: 1,
+            low_stock: [{ name: 'Cera', stock: 2, min_stock: 5 }], top_products: [{ name: 'Gel', units: 4 }], top_services: [],
             revenue_days: Array.from({ length: 14 }, (_, i) => ({ date: `2031-03-${String(i + 1).padStart(2, '0')}`, total: i === 13 ? '98.00' : '0.00' })),
         };
         const wrapper = mount(DashboardPanel, { props: { board } });

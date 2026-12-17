@@ -159,13 +159,12 @@ pub async fn sale(id: u64) -> laravel::Result<Option<SaleView>> {
     }))
 }
 
-/// A product with this many units or fewer is low on stock.
-pub const LOW_STOCK: i32 = 5;
-
 #[derive(Debug, Serialize, FromRow)]
+/// A product with `stock` at or under its own `min_stock` is low.
 pub struct LowStock {
     pub name: String,
     pub stock: i32,
+    pub min_stock: i32,
 }
 
 /// Something sold, with the units sold over the window.
@@ -192,7 +191,6 @@ pub struct Dashboard {
     /// Today's reservations still waiting.
     pub pending_today: i64,
     pub low_stock_count: i64,
-    pub low_stock_threshold: i32,
     /// The ten lowest.
     pub low_stock: Vec<LowStock>,
     /// The five best sellers of the last 30 days.
@@ -229,12 +227,12 @@ pub async fn dashboard(today: Date) -> laravel::Result<Dashboard> {
     .scalar::<i64>()
     .await?
     .unwrap_or(0);
-    let low_stock_count = db::query!("SELECT COUNT(*) FROM products WHERE deleted_at IS NULL AND stock <= {LOW_STOCK}")
+    let low_stock_count = db::query!("SELECT COUNT(*) FROM products WHERE deleted_at IS NULL AND stock <= min_stock")
         .scalar::<i64>()
         .await?
         .unwrap_or(0);
     let low_stock = db::query!(
-        "SELECT name, stock FROM products WHERE deleted_at IS NULL AND stock <= {LOW_STOCK}
+        "SELECT name, stock, min_stock FROM products WHERE deleted_at IS NULL AND stock <= min_stock
          ORDER BY stock, name LIMIT 10"
     )
     .select_as::<LowStock>()
@@ -276,7 +274,6 @@ pub async fn dashboard(today: Date) -> laravel::Result<Dashboard> {
         reservations_today,
         pending_today,
         low_stock_count,
-        low_stock_threshold: LOW_STOCK,
         low_stock,
         top_products,
         top_services,

@@ -43,6 +43,8 @@ pub struct Product {
     pub name: String,
     pub price: Decimal,
     pub stock: i32,
+    #[default]
+    pub min_stock: i32,
     pub category_id: u64,
     pub supplier_id: u64,
     pub created_at: Option<Timestamp>,

@@ -46,7 +46,7 @@ const widest = (list) => Math.max(1, ...list.map((entry) => entry.units));
             <div class="kpi">
                 <p class="kpi-label">Productos con poco stock</p>
                 <p class="kpi-value tabular">{{ board.low_stock_count }}</p>
-                <p class="kpi-note">{{ board.low_stock_threshold }} unidades o menos</p>
+                <p class="kpi-note">en o bajo su mínimo</p>
             </div>
             <div class="kpi">
                 <p class="kpi-label">Últimos 7 días</p>
@@ -104,7 +104,7 @@ const widest = (list) => Math.max(1, ...list.map((entry) => entry.units));
                 <ul v-if="board.low_stock.length" class="restock-list">
                     <li v-for="product in board.low_stock" :key="product.name">
                         <span>{{ product.name }}</span>
-                        <span class="tabular" :class="{ 'text-danger': product.stock === 0 }">{{ product.stock }}</span>
+                        <span class="tabular" :class="{ 'text-danger': product.stock === 0 }">{{ product.stock }} / {{ product.min_stock }}</span>
                     </li>
                 </ul>
                 <p v-else class="text-body-secondary">Todo en existencia.</p>

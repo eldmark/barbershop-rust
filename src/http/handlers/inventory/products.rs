@@ -49,6 +49,16 @@ async fn crud() -> laravel::Result<Crud<Product>> {
         ]))
         .field(Field::numeric("stock").label("Existencias").editable(false))
         .field(
+            Field::numeric("min_stock")
+                .label("Mínimo")
+                .rules([Rule::Numeric, Rule::Min(0.0)]),
+        )
+        .field(
+            Field::text("IF(stock <= min_stock, 'Bajo', 'Bien') AS stock_status")
+                .label("Estado")
+                .editable(false),
+        )
+        .field(
             Field::combobox("category_id", categories)
                 .label("Categoría")
                 .rules([Rule::Required]),
