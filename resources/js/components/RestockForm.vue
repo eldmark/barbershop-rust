@@ -35,10 +35,10 @@ async function submit() {
 <template>
     <section class="restock">
         <p class="restock-name">{{ product.name }}</p>
-        <p class="restock-stock"><span class="kpi-number num">{{ stock }}</span> <span class="text-body-secondary">unidades en existencia</span></p>
+        <p class="restock-stock"><span class="kpi-value">{{ stock }}</span> <span class="text-body-secondary">unidades en existencia</span></p>
         <form class="restock-form" @submit.prevent="submit">
             <label for="quantity" class="form-label">Unidades que entran</label>
-            <input id="quantity" v-model="quantity" type="number" min="1" step="1" class="form-control num" required>
+            <input id="quantity" v-model="quantity" type="number" min="1" step="1" class="form-control tabular" required>
             <p v-if="error" class="invalid-feedback d-block" role="alert">{{ error }}</p>
             <p v-if="done" class="text-success" role="status">Existencias actualizadas.</p>
             <div class="d-flex gap-2 mt-3">

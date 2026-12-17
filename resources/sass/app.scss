@@ -1,3 +1,5 @@
+@import 'fonts';
+
 // Variables (loaded first so they apply to Bootstrap)
 @import 'variables';
 
@@ -10,3 +12,4 @@
 
 // The barbershop theme goes last so it wins over Bootstrap and the sidebar.
 @import 'theme';
+@import 'panel';
