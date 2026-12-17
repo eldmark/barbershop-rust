@@ -1,0 +1,101 @@
+name: CI
+
+on:
+    push:
+        branches: [main, develop]
+    pull_request:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    rust:
+        name: Rust
+        runs-on: ubuntu-latest
+        services:
+            mysql:
+                image: mysql:8.4
+                env:
+                    MYSQL_ROOT_PASSWORD: password
+                    MYSQL_DATABASE: laravel
+                ports:
+                    - 3306:3306
+                options: >-
+                    --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -ppassword"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 20
+        env:
+            CARGO_TERM_COLOR: always
+            CARGO_INCREMENTAL: 0
+            CARGO_NET_GIT_FETCH_WITH_CLI: true
+            # Override .cargo/config.toml's shared local build-dir for rust-cache...
+            CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
+            DATABASE_URL: mysql://root:password@127.0.0.1:3306/laravel
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Allow private csgt dependencies
+              env:
+                  TOKEN: ${{ secrets.CSGT_REPOS_TOKEN }}
+              if: env.TOKEN != ''
+              run: git config --global url."https://x-access-token:${TOKEN}@github.com/softlogic-gt/".insteadOf "https://github.com/softlogic-gt/"
+
+            - uses: dtolnay/rust-toolchain@stable
+              with:
+                  components: rustfmt, clippy
+
+            - name: Check formatting
+              run: cargo fmt --check
+
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  cache-on-failure: true
+
+            - name: Lint
+              run: cargo clippy --all-targets -- -D warnings
+
+            - name: Test
+              run: cargo test
+
+    frontend:
+        name: Frontend
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Test
+              run: npm test
+
+            - name: Build assets
+              run: npm run build
+
+    docker:
+        name: Docker image
+        runs-on: ubuntu-latest
+        needs: [rust, frontend]
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: docker/setup-buildx-action@v3
+
+            - name: Build the image
+              uses: docker/build-push-action@v6
+              with:
+                  context: .
+                  push: false
+                  tags: barbershop:ci
+                  cache-from: type=gha
+                  cache-to: type=gha,mode=max

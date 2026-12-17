@@ -1,0 +1,12 @@
+// Variables (loaded first so they apply to Bootstrap)
+@import 'variables';
+
+// Bootstrap
+@import 'bootstrap/scss/bootstrap';
+
+// Plain CSS is imported without the .css extension so Sass inlines it here, in order.
+// (With the extension, Sass hoists it above Bootstrap and Bootstrap's rules win.)
+@import '@csgt/sidebar/sidebar';
+
+// The barbershop theme goes last so it wins over Bootstrap and the sidebar.
+@import 'theme';

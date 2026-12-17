@@ -1,0 +1,42 @@
+# The app and its MySQL, for a laptop and for a single server.
+#   cp .env.example .env     # set APP_KEY (laravel key:generate --show) and the CSGT_GOD_* lines
+#   docker compose up -d --build
+#   docker compose run --rm app db:seed --force     # once: modules, permissions, god user
+# Production: set APP_ENV/APP_DEBUG/APP_URL in .env, change DB_PASSWORD, and put HTTPS in front of port 8000.
+services:
+    app:
+        build: .
+        env_file: .env
+        environment:
+            APP_ENV: ${APP_ENV:-production}
+            APP_DEBUG: ${APP_DEBUG:-false}
+            DATABASE_URL: mysql://${DB_USERNAME:-root}:${DB_PASSWORD:-password}@db:3306/${DB_DATABASE:-laravel}
+        ports:
+            - '${APP_PORT:-8000}:8000'
+        depends_on:
+            db:
+                condition: service_healthy
+        restart: unless-stopped
+        healthcheck:
+            test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:8000/up']
+            interval: 10s
+            timeout: 3s
+            retries: 5
+            start_period: 20s
+
+    db:
+        image: mysql:8.4
+        environment:
+            MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-password}
+            MYSQL_DATABASE: ${DB_DATABASE:-laravel}
+        volumes:
+            - db-data:/var/lib/mysql
+        restart: unless-stopped
+        healthcheck:
+            test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -p"$$MYSQL_ROOT_PASSWORD"']
+            interval: 5s
+            timeout: 5s
+            retries: 20
+
+volumes:
+    db-data:
