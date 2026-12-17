@@ -21,7 +21,7 @@ struct Shop {
 async fn shop() -> Shop {
     Shop {
         client: common::user("client@x.com").await.id,
-        employee: common::user("emp@x.com").await.id,
+        employee: common::employee("emp@x.com").await.id,
     }
 }
 
@@ -282,4 +282,79 @@ async fn a_reservation_is_invoiced_once_and_never_when_cancelled(_app: Applicati
     let error = sales::invoice_reservation(999_999).await.unwrap_err();
     assert!(matches!(rule(&error), Error::NotFound("reservation")));
     assert_eq!(sale_count().await, before);
+}
+
+#[laravel::test]
+async fn voiding_a_sale_soft_deletes_it_and_puts_the_stock_back(_app: Application) {
+    let shop = shop().await;
+    let gel = common::product("Gel", "10.00", 10).await;
+    let cut = common::service("Cut", "25.00", 30).await;
+    let sale = sales::create(shop.sale(vec![line(gel.id, 3)], vec![line(cut.id, 1)]))
+        .await
+        .unwrap();
+    assert_eq!(common::stock_of(&gel).await, 7);
+
+    sales::void(sale.id).await.unwrap();
+
+    assert_eq!(common::stock_of(&gel).await, 10);
+    let voided = Sale::query()
+        .filter(Sale::id.eq(sale.id))
+        .first()
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(voided.deleted_at.is_some());
+    // The lines stay as the record of what was sold.
+    assert_eq!(
+        SaleDetailProduct::query()
+            .filter(SaleDetailProduct::sale_id.eq(sale.id))
+            .count()
+            .await
+            .unwrap(),
+        1
+    );
+}
+
+#[laravel::test]
+async fn a_sale_cannot_be_voided_twice_or_when_unknown(_app: Application) {
+    let shop = shop().await;
+    let gel = common::product("Gel", "10.00", 10).await;
+    let sale = sales::create(shop.sale(vec![line(gel.id, 3)], vec![])).await.unwrap();
+    sales::void(sale.id).await.unwrap();
+
+    for id in [sale.id, 999_999] {
+        let error = sales::void(id).await.unwrap_err();
+        assert!(matches!(rule(&error), Error::NotFound("sale")));
+    }
+    assert_eq!(common::stock_of(&gel).await, 10, "the stock came back once");
+}
+
+#[laravel::test]
+async fn voiding_a_sale_of_a_deleted_product_still_returns_its_units(_app: Application) {
+    let shop = shop().await;
+    let gel = common::product("Gel", "10.00", 10).await;
+    let sale = sales::create(shop.sale(vec![line(gel.id, 4)], vec![])).await.unwrap();
+    let id = gel.id;
+    laravel::db::query!("UPDATE products SET deleted_at = NOW(6) WHERE id = {id}")
+        .update()
+        .await
+        .unwrap();
+
+    sales::void(sale.id).await.unwrap();
+
+    assert_eq!(common::stock_of(&gel).await, 10);
+}
+
+#[laravel::test]
+async fn voiding_a_sale_with_the_same_product_twice_returns_both_lines(_app: Application) {
+    let shop = shop().await;
+    let gel = common::product("Gel", "10.00", 10).await;
+    let sale = sales::create(shop.sale(vec![line(gel.id, 2), line(gel.id, 3)], vec![]))
+        .await
+        .unwrap();
+    assert_eq!(common::stock_of(&gel).await, 5);
+
+    sales::void(sale.id).await.unwrap();
+
+    assert_eq!(common::stock_of(&gel).await, 10);
 }

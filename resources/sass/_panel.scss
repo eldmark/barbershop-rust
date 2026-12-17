@@ -1,0 +1,107 @@
+// The panel screens: agenda, sale form, invoice, dashboard. Lines of 1px as structure, no shadows, no cards.
+.agenda-bar,
+.agenda-nav,
+.agenda-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.agenda-bar { justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; }
+.agenda-nav input { width: auto; }
+
+.agenda-grid {
+    --gutter: 3.5rem;
+    border: 1px solid var(--bb-line);
+    border-radius: 6px;
+    overflow-x: auto;
+    background: var(--bb-paper-2);
+}
+
+.agenda-head,
+.agenda-body {
+    display: grid;
+    grid-template-columns: var(--gutter) repeat(var(--columns), minmax(11rem, 1fr));
+    min-width: calc(var(--gutter) + var(--columns) * 11rem);
+}
+
+.agenda-head { border-bottom: 1px solid var(--bb-ink); }
+.agenda-employee { padding: 0.6rem 0.75rem; font-weight: 500; border-left: 1px solid var(--bb-line); }
+.agenda-gutter { position: relative; }
+.agenda-hour { position: absolute; right: 0.5rem; transform: translateY(-50%); font-size: 0.75rem; color: var(--bb-mute); }
+.agenda-hour:first-child { transform: none; }
+.agenda-column { position: relative; border-left: 1px solid var(--bb-line); cursor: cell; }
+.agenda-rule { position: absolute; left: 0; right: 0; border-top: 1px solid var(--bb-line); pointer-events: none; }
+
+// A reservation block: the 3px oxide border on the left is the whole decoration.
+.agenda-block {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0.2rem 0.5rem;
+    text-align: left;
+    overflow: hidden;
+    background: var(--bb-pink);
+    border: 0;
+    border-left: 3px solid var(--bb-oxide);
+    border-radius: 0 4px 4px 0;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    color: var(--bb-ink);
+
+    &:hover,
+    &.is-selected { background: #f4c9d9; }
+    &.is-completed { background: var(--bb-paper); border-left-color: var(--bb-success); }
+    &.is-cancelled { background: transparent; border-left-color: var(--bb-line); color: var(--bb-mute); text-decoration: line-through; }
+}
+
+.agenda-block-time { font-weight: 500; }
+.agenda-block-service { color: var(--bb-graphite); }
+.agenda-panel { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--bb-ink); max-width: 56rem; }
+
+.sale-lines { margin-top: 1.5rem; }
+.sale-lines .qty { width: 6rem; margin-left: auto; }
+.sale-lines tfoot th,
+.sale-lines tfoot td { border-bottom: 0; }
+
+.invoice { max-width: 48rem; }
+.invoice-head { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 1rem; border-bottom: 1px solid var(--bb-ink); }
+.invoice-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
+.invoice-meta dt { font-size: 0.8125rem; font-weight: 500; color: var(--bb-mute); }
+.invoice-meta dd { margin: 0; }
+
+@media print {
+    .no-print,
+    nav,
+    header { display: none !important; }
+}
+
+// Dashboard
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); border-top: 1px solid var(--bb-ink); }
+.kpi { padding: 1rem 1rem 1rem 0; border-bottom: 1px solid var(--bb-line); }
+.kpi p { margin: 0; }
+.kpi-value { margin: 0.35rem 0; }
+.kpi-note { font-size: 0.8125rem; color: var(--bb-mute); }
+
+.chart { margin: 2rem 0; max-width: 44rem; }
+.chart-title { font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem; }
+.chart-svg { width: 100%; height: auto; }
+.chart-axis { stroke: var(--bb-line); stroke-width: 1; }
+.chart-bar { fill: var(--bb-oxide); }
+.chart-tick { font-size: 10px; fill: var(--bb-mute); font-variant-numeric: tabular-nums; }
+
+.dashboard-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2rem; }
+.dashboard-lists h2 { font-family: var(--bb-font-display); padding-bottom: 0.5rem; border-bottom: 1px solid var(--bb-ink); }
+.rank,
+.restock-list { list-style: none; margin: 0; padding: 0; }
+.rank li { display: grid; grid-template-columns: minmax(6rem, 1fr) 6rem 2.5rem; gap: 0.75rem; align-items: center; padding: 0.45rem 0; border-bottom: 1px solid var(--bb-line); }
+.rank-bar { display: block; height: 8px; }
+.rank-bar > span { display: block; height: 100%; background: var(--bb-oxide); border-radius: 0 4px 4px 0; }
+.rank-units { text-align: right; }
+.restock-list li { display: flex; justify-content: space-between; padding: 0.45rem 0; border-bottom: 1px solid var(--bb-line); }
+
+.restock { max-width: 28rem; }
+.restock-name { font-family: var(--bb-font-display); font-size: 1.75rem; font-weight: 600; letter-spacing: -0.03em; margin: 0; }

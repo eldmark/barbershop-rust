@@ -20,7 +20,7 @@ pub struct NewReservation {
 ///
 /// # Errors
 ///
-/// `NotFound` for an unknown service or employee; `Overlap` when the employee has another reservation that
+/// `NotFound` for an unknown service or employee; `NotAnEmployee` unless the employee holds the `employee` role; `Overlap` when the employee has another reservation that
 /// shares part of the service's duration that day.
 pub async fn book(new: NewReservation) -> laravel::Result<Reservation> {
     db::transaction(async |_| {
@@ -65,7 +65,7 @@ pub async fn cancel(id: u64) -> laravel::Result<Reservation> {
 ///
 /// # Errors
 ///
-/// `NotFound`, `InvalidTransition` unless the reservation is pending, or `Overlap`.
+/// `NotFound`, `InvalidTransition` unless the reservation is pending, `NotAnEmployee`, or `Overlap`.
 pub async fn reschedule(id: u64, date: Date, time: Time, employee_id: u64) -> laravel::Result<Reservation> {
     db::transaction(async |_| {
         let mut reservation = pending(id, ReservationStatus::Pending).await?;
@@ -131,22 +131,35 @@ pub(crate) async fn ensure_free(
         .select_one()
         .await?
         .ok_or(Error::NotFound("employee"))?;
+    let employee_role = db::query!(
+        "SELECT COUNT(*) FROM user_roles JOIN roles ON roles.id = user_roles.role_id
+         WHERE user_roles.user_id = {employee_id} AND roles.name = 'employee'"
+    )
+    .scalar::<i64>()
+    .await?
+    .unwrap_or(0);
+    if employee_role == 0 {
+        return Err(Error::NotAnEmployee.into());
+    }
 
     let start = i64::from(time.hour()) * 3600 + i64::from(time.minute()) * 60;
     let end = start + i64::from(minutes) * 60;
     let ignoring = ignoring.unwrap_or(0);
+    // A locking read: it sees what the booking that held the employee's lock just committed, which the
+    // transaction's snapshot (taken by its first plain read) would not.
     let clashes = db::query!(
-        "SELECT COUNT(*) FROM reservations
+        "SELECT reservations.id FROM reservations
          JOIN services ON services.id = reservations.service_id
          WHERE reservations.employee_id = {employee_id} AND reservations.date = {date}
            AND reservations.deleted_at IS NULL AND reservations.status <> 'cancelled'
            AND reservations.id <> {ignoring}
            AND TIME_TO_SEC(reservations.time) < {end}
-           AND TIME_TO_SEC(reservations.time) + services.duration_minutes * 60 > {start}"
+           AND TIME_TO_SEC(reservations.time) + services.duration_minutes * 60 > {start}
+         FOR UPDATE OF reservations"
     )
-    .scalar::<i64>()
+    .select()
     .await?
-    .unwrap_or(0);
+    .len();
 
     if clashes > 0 {
         return Err(Error::Overlap.into());

@@ -26,8 +26,8 @@ struct Shop {
 async fn shop() -> Shop {
     Shop {
         client: common::user("client@x.com").await.id,
-        barber: common::user("barber@x.com").await.id,
-        other_barber: common::user("other@x.com").await.id,
+        barber: common::employee("barber@x.com").await.id,
+        other_barber: common::employee("other@x.com").await.id,
         cut: common::service("Cut", "15.00", 30).await.id,
     }
 }
@@ -236,4 +236,31 @@ async fn booking_for_an_unknown_employee_is_not_found(_app: Application) {
     let error = reservations::book(new).await.unwrap_err();
 
     assert!(matches!(rule(&error), Error::NotFound("employee")));
+}
+
+#[laravel::test]
+async fn only_a_user_with_the_employee_role_can_be_booked(_app: Application) {
+    let shop = shop().await;
+    let client_only = common::user_with_role("not-staff@x.com", "client").await;
+    let new = NewReservation {
+        employee_id: client_only.id,
+        ..shop.booking(at(10, 0))
+    };
+
+    let error = reservations::book(new).await.unwrap_err();
+
+    assert!(matches!(rule(&error), Error::NotAnEmployee));
+}
+
+#[laravel::test]
+async fn rescheduling_to_a_user_without_the_employee_role_is_refused(_app: Application) {
+    let shop = shop().await;
+    let booked = reservations::book(shop.booking(at(10, 0))).await.unwrap();
+    let client_only = common::user_with_role("not-staff@x.com", "client").await;
+
+    let error = reservations::reschedule(booked.id, day(), at(11, 0), client_only.id)
+        .await
+        .unwrap_err();
+
+    assert!(matches!(rule(&error), Error::NotAnEmployee));
 }

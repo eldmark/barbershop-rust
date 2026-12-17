@@ -11,7 +11,7 @@ A barbershop app in [Laravel for Rust](https://laravel.com/rust/docs) with the s
 | Role | What it does |
 |---|---|
 | `admin` | Everything. |
-| `manager` | Products (with restock), services, invoices, the dashboard; reads reservations, sales, categories and suppliers. |
+| `manager` | Products (with restock), services, invoices, the dashboard, voiding sales; reads reservations, sales, categories and suppliers. |
 | `employee` | Reservations (create, edit, complete, cancel), sales, reads products, services and users. |
 | `cashier` | Sales and invoices; reads reservations, products and services. |
 | `client` | The portal: their own reservations. Registration (`/register`) gives this role. |
@@ -42,7 +42,7 @@ Set `APP_KEY` (`cargo run -- key:generate --show`), `APP_URL` (the app answers `
 
 ## Testing
 
-Tests need a MySQL database on port 33081:
+Tests need a MySQL database on port 33081 (the concurrency test also creates a `barbershop_concurrency` database next to it and empties its tables when done):
 
 ```shell
 docker run -d --name barbershop-mysql -e MYSQL_ROOT_PASSWORD=password -e MYSQL_DATABASE=laravel -p 33081:3306 mysql:8.4

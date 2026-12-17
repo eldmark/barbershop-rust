@@ -2,6 +2,7 @@
 //! rules in its TypeScript services; `docs/parity.md` maps each one. Every function that writes runs in a transaction.
 
 pub mod inventory;
+pub mod panel;
 pub mod reservations;
 pub mod sales;
 
@@ -34,6 +35,10 @@ pub enum Error {
         from: ReservationStatus,
         to: ReservationStatus,
     },
+
+    #[error("The user is not an employee")]
+    #[status(422)]
+    NotAnEmployee,
 
     #[error("The employee already has a reservation at that time")]
     #[status(409)]

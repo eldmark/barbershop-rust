@@ -14,6 +14,7 @@ pub fn routes(route: &mut Router) {
     // (`app::http::handlers::catalogs::clients::edit` needs `catalogs.clients.edit`).
     route.middleware((Authenticate, Acl::new())).group(|route| {
         route.get("/home", home::index).permission(Acl::requires("index.index"));
+        super::panel::routes(route);
     });
 
     // Users, roles and profile of csgt-utils: they declare their own permissions.

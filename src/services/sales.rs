@@ -161,3 +161,35 @@ pub async fn invoice_reservation(reservation_id: u64) -> laravel::Result<Sale> {
     })
     .await
 }
+
+/// Voids a sale: soft-deletes it and puts every product line's quantity back on the stock, even when the product
+/// has since been deleted. The lines stay as the record. The original's `deleteSale` removed the rows and kept
+/// the stock taken off.
+///
+/// # Errors
+///
+/// `NotFound` for an unknown or already voided sale.
+pub async fn void(sale_id: u64) -> laravel::Result<()> {
+    db::transaction(async |_| {
+        Sale::query()
+            .filter(Sale::id.eq(sale_id) & Sale::active())
+            .lock_for_update()
+            .first()
+            .await?
+            .ok_or(Error::NotFound("sale"))?;
+
+        db::query!(
+            "UPDATE products SET updated_at = NOW(6), stock = stock +
+                (SELECT SUM(quantity) FROM sale_detail_products WHERE sale_id = {sale_id} AND product_id = products.id)
+             WHERE id IN (SELECT product_id FROM sale_detail_products WHERE sale_id = {sale_id})"
+        )
+        .update()
+        .await?;
+        db::query!("UPDATE sales SET deleted_at = NOW(6), updated_at = NOW(6) WHERE id = {sale_id}")
+            .update()
+            .await?;
+
+        Ok(())
+    })
+    .await
+}

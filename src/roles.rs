@@ -34,7 +34,7 @@ pub const ROLES: &[RoleDef] = &[
             ("index", &["index"]),
             ("reports.dashboard", &["index"]),
             ("operation.reservations", READ),
-            ("operation.sales", READ),
+            ("operation.sales", &["index", "data", "detail", "destroy"]),
             ("operation.invoices", STORE),
             ("inventory.products", ALL),
             ("inventory.restock", STORE),
