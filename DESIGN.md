@@ -6,7 +6,7 @@ references:
   - own/elva: tipografía (grotesca semibold con tracking negativo, cuerpo amplio), frases hero a la izquierda, subrayado que crece, entradas de texto escalonadas
 colors:
   oxide: "#c63b1e"      # acento principal: CTA, estado activo, pantalla de bienvenida, poste
-  terracotta: "#e2754d" # líneas finas, bordes, focus ring
+  terracotta: "#e2754d" # líneas finas y bordes decorativos (no para foco: 2.7:1 sobre papel)
   paper: "#f1efed"      # fondo del portal
   paper-2: "#f8f7f5"    # fondo del panel (más neutro para datos)
   ink: "#151515"        # texto
@@ -46,7 +46,7 @@ Un solo sistema de color manda: el de appart. De elva solo se toma tipo, layout 
 
 ## Panel (empleado y administración, @csgt/sidebar + Bootstrap 5.3)
 
-- Bootstrap se tematiza con variables CSS (`--bs-primary: oxide`, `--bs-body-bg: paper-2`, `--bs-border-color: line`, `--bs-border-radius: 6px`, fuente Inter); no se reescribe el sidebar.
+- Bootstrap se tematiza con variables CSS (`--bs-primary: oxide`, `--bs-body-bg: paper-2`, `--bs-border-color: line`, `--bs-border-radius: 6px`, fuente Inter; anillo de foco óxido); no se reescribe el sidebar.
 - Tablas del CRUD: filetes horizontales, sin rayado ni sombras; números tabulares a la derecha.
 - Dashboard: KPIs como números grandes en Inter Tight 600 con etiqueta pequeña en `mute`; gráficas con la paleta pasada por el validador de la skill `dataviz` (óxido como serie principal).
 - Agenda del día: columnas por barbero, bloques de reserva con borde izquierdo de 3px en óxido.
@@ -55,7 +55,7 @@ Un solo sistema de color manda: el de appart. De elva solo se toma tipo, layout 
 
 - Líneas de 1px como estructura; aire generoso; una sola acción principal por pantalla.
 - Textos en español neutro y directo.
-- Contraste AA mínimo; foco visible con anillo terracota de 2px.
+- Contraste AA mínimo; foco visible con anillo óxido de 2px (≈4.6:1 sobre papel; el terracota no llega a 3:1).
 
 ## Don't
 
