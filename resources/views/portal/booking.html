@@ -1,0 +1,12 @@
+{% extends "layouts.portal" %}
+
+{% block title %}{% if reschedule %}Reprogramar{% else %}Reservar{% endif %} - {% endblock %}
+
+{% block content %}
+{#- Everything the page needs is one JSON prop each, in single-quoted attributes. -#}
+<portal-booking
+    :services='{{ services|tojson }}'
+    :hours='{{ hours|tojson }}'
+    :reschedule='{{ reschedule|tojson }}'
+    csrf="{{ csrf_token() }}"></portal-booking>
+{% endblock %}

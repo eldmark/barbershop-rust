@@ -1,6 +1,7 @@
 //! The business rules of the barbershop. They replace the PostgreSQL triggers and procedures of the original and the
 //! rules in its TypeScript services; `docs/parity.md` maps each one. Every function that writes runs in a transaction.
 
+pub mod availability;
 pub mod inventory;
 pub mod reservations;
 pub mod sales;
