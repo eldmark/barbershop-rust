@@ -643,3 +643,38 @@ async fn names_with_vue_delimiters_or_quotes_stay_data(app: Application) {
     let outside = page.replace(&page[start..end], "");
     assert!(!outside.contains("{{"), "a Vue delimiter reached the page text");
 }
+
+#[laravel::test]
+async fn a_guest_picking_a_service_returns_to_it_after_logging_in(app: Application) {
+    let client = common::user_with_role("vuelve@example.com", roles::CLIENT).await;
+
+    let first = app.get("/reservar?servicio=7").await;
+    first.assert_redirect_to("/login");
+    app.post("/login")
+        .with_cookies_from(&first)
+        .form([("email", "vuelve@example.com"), ("password", "password")])
+        .await
+        .assert_redirect_to("/reservar?servicio=7")
+        .assert_authenticated_as(&client);
+}
+
+#[laravel::test]
+async fn a_guest_picking_a_service_returns_to_it_after_registering(app: Application) {
+    let first = app.get("/reservar?servicio=7").await;
+    first.assert_redirect_to("/login");
+    let registered = app
+        .post("/register")
+        .with_cookies_from(&first)
+        .form([
+            ("name", "Nueva Persona"),
+            ("email", "nueva@example.com"),
+            ("password", "una-clave-larga-0123"),
+            ("password_confirmation", "una-clave-larga-0123"),
+        ])
+        .await;
+    registered.assert_redirect_to("/inicio");
+    app.get("/inicio")
+        .with_cookies_from(&registered)
+        .await
+        .assert_redirect_to("/reservar?servicio=7");
+}

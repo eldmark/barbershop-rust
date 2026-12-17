@@ -40,8 +40,14 @@ fn the_stylesheet_declares_every_face_it_uses() {
 fn the_focus_ring_is_oxide_everywhere() {
     for file in ["_variables.scss", "_theme.scss", "_portal.scss"] {
         let source = std::fs::read_to_string(format!("resources/sass/{file}")).unwrap();
-        for line in source.lines().filter(|l| l.contains("focus") || l.contains("outline: 2px")) {
-            assert!(!line.contains("terracotta") && !line.contains("226 117 77"), "{file}: {line}");
+        for line in source
+            .lines()
+            .filter(|l| l.contains("focus") || l.contains("outline: 2px"))
+        {
+            assert!(
+                !line.contains("terracotta") && !line.contains("226 117 77"),
+                "{file}: {line}"
+            );
         }
     }
     let theme = std::fs::read_to_string("resources/sass/_theme.scss").unwrap();
