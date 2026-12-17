@@ -5,6 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>{% block title %}{% endblock %}{{ app_name }}</title>
+        <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="/fonts/inter-tight-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
         {{ vite("resources/sass/app.scss", "resources/js/app.js") }}
     </head>
     {#- The portal wears no sidebar: its own header and footer around the page. The auth screens of csgt-auth extend this layout through AUTH_LAYOUT. -#}

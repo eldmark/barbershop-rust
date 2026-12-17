@@ -161,7 +161,7 @@ async fn the_slot_grid_lists_each_barber_with_the_free_starts_of_the_day(app: Ap
     let day = upcoming(2, 3);
 
     let response = app
-        .get(&format!("/reservar/horarios?service={}&date={day}", service.id))
+        .get(format!("/reservar/horarios?service={}&date={day}", service.id))
         .acting_as(&client)
         .await;
     response.assert_ok();
@@ -182,7 +182,7 @@ async fn a_booked_start_disappears_only_for_that_barber(app: Application) {
     book(&user(OTHER_CLIENT).await, &barber, &service, day, "10:00").await;
 
     let response = app
-        .get(&format!("/reservar/horarios?service={}&date={day}", service.id))
+        .get(format!("/reservar/horarios?service={}&date={day}", service.id))
         .acting_as(&client)
         .await;
     response.assert_ok();
@@ -212,7 +212,7 @@ async fn a_cancelled_reservation_frees_its_slot(app: Application) {
     app::services::reservations::cancel(taken.id).await.unwrap();
 
     let response = app
-        .get(&format!("/reservar/horarios?service={}&date={day}", service.id))
+        .get(format!("/reservar/horarios?service={}&date={day}", service.id))
         .acting_as(&client)
         .await;
 
@@ -233,7 +233,7 @@ async fn a_closed_day_or_a_day_out_of_the_window_has_no_slots(app: Application) 
 
     for day in [upcoming(7, 3), upcoming(2, 45), civil::date(2020, 1, 7)] {
         let response = app
-            .get(&format!("/reservar/horarios?service={}&date={day}", service.id))
+            .get(format!("/reservar/horarios?service={}&date={day}", service.id))
             .acting_as(&client)
             .await;
         response.assert_ok();
@@ -246,7 +246,7 @@ async fn a_closed_day_or_a_day_out_of_the_window_has_no_slots(app: Application) 
 async fn an_unknown_service_has_no_slots(app: Application) {
     let client = user(CLIENT).await;
 
-    app.get(&format!("/reservar/horarios?service=999999&date={}", upcoming(2, 3)))
+    app.get(format!("/reservar/horarios?service=999999&date={}", upcoming(2, 3)))
         .acting_as(&client)
         .await
         .assert_status(404);
@@ -431,7 +431,7 @@ async fn a_client_cancels_their_own_pending_reservation(app: Application) {
     let service = cut().await;
     let reservation = book(&client, &barber, &service, upcoming(3, 3), "09:00").await;
 
-    app.post(&format!("/mis-reservas/{}/cancelar", reservation.id))
+    app.post(format!("/mis-reservas/{}/cancelar", reservation.id))
         .acting_as(&client)
         .json(json!({}))
         .await
@@ -447,7 +447,7 @@ async fn a_finished_reservation_cannot_be_cancelled_again(app: Application) {
     let reservation = book(&client, &barber, &service, upcoming(3, 3), "09:00").await;
     app::services::reservations::complete(reservation.id).await.unwrap();
 
-    app.post(&format!("/mis-reservas/{}/cancelar", reservation.id))
+    app.post(format!("/mis-reservas/{}/cancelar", reservation.id))
         .acting_as(&client)
         .json(json!({}))
         .await
@@ -461,12 +461,12 @@ async fn a_client_reschedules_their_own_pending_reservation(app: Application) {
     let day = upcoming(3, 3);
     let reservation = book(&client, &barber, &service, day, "09:00").await;
 
-    app.get(&format!("/mis-reservas/{}/reprogramar", reservation.id))
+    app.get(format!("/mis-reservas/{}/reprogramar", reservation.id))
         .acting_as(&client)
         .await
         .assert_ok()
         .assert_see("portal-booking");
-    app.post(&format!("/mis-reservas/{}/reprogramar", reservation.id))
+    app.post(format!("/mis-reservas/{}/reprogramar", reservation.id))
         .acting_as(&client)
         .json(json!({ "employee_id": barber.id, "date": day.to_string(), "time": "11:00" }))
         .await
@@ -489,7 +489,7 @@ async fn rescheduling_into_a_taken_slot_conflicts(app: Application) {
     let mine = book(&client, &barber, &service, day, "09:00").await;
     book(&other, &barber, &service, day, "11:00").await;
 
-    app.post(&format!("/mis-reservas/{}/reprogramar", mine.id))
+    app.post(format!("/mis-reservas/{}/reprogramar", mine.id))
         .acting_as(&client)
         .json(json!({ "employee_id": barber.id, "date": day.to_string(), "time": "11:00" }))
         .await
@@ -504,7 +504,7 @@ async fn the_slot_grid_of_a_reschedule_does_not_count_the_reservation_being_move
     let mine = book(&client, &barber, &service, day, "09:00").await;
 
     let body = app
-        .get(&format!(
+        .get(format!(
             "/reservar/horarios?service={}&date={day}&reschedule={}",
             service.id, mine.id
         ))
@@ -532,21 +532,21 @@ async fn another_clients_reservation_is_a_404_everywhere(app: Application) {
     let theirs = book(&other, &barber, &service, day, "09:00").await;
     let id = theirs.id;
 
-    app.post(&format!("/mis-reservas/{id}/cancelar"))
+    app.post(format!("/mis-reservas/{id}/cancelar"))
         .acting_as(&client)
         .json(json!({}))
         .await
         .assert_status(404);
-    app.get(&format!("/mis-reservas/{id}/reprogramar"))
+    app.get(format!("/mis-reservas/{id}/reprogramar"))
         .acting_as(&client)
         .await
         .assert_status(404);
-    app.post(&format!("/mis-reservas/{id}/reprogramar"))
+    app.post(format!("/mis-reservas/{id}/reprogramar"))
         .acting_as(&client)
         .json(json!({ "employee_id": barber.id, "date": day.to_string(), "time": "11:00" }))
         .await
         .assert_status(404);
-    app.get(&format!(
+    app.get(format!(
         "/reservar/horarios?service={}&date={day}&reschedule={id}",
         service.id
     ))
@@ -575,7 +575,7 @@ async fn a_deleted_reservation_is_a_404_even_for_its_owner(app: Application) {
         .await
         .unwrap();
 
-    app.post(&format!("/mis-reservas/{id}/cancelar"))
+    app.post(format!("/mis-reservas/{id}/cancelar"))
         .acting_as(&client)
         .json(json!({}))
         .await
@@ -599,7 +599,7 @@ async fn the_opening_hours_come_from_the_environment(app: Application) {
     let service = cut().await;
 
     let open = app
-        .get(&format!(
+        .get(format!(
             "/reservar/horarios?service={}&date={}",
             service.id,
             upcoming(3, 3)
@@ -609,7 +609,7 @@ async fn the_opening_hours_come_from_the_environment(app: Application) {
     open.assert_json_path("employees.0.slots.0", "10:00");
     open.assert_json_path_where("employees.0.slots", |slots: Vec<String>| slots == ["10:00", "11:00"]);
     let closed = app
-        .get(&format!(
+        .get(format!(
             "/reservar/horarios?service={}&date={}",
             service.id,
             upcoming(2, 3)
