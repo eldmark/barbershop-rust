@@ -145,18 +145,21 @@ pub(crate) async fn ensure_free(
     let start = i64::from(time.hour()) * 3600 + i64::from(time.minute()) * 60;
     let end = start + i64::from(minutes) * 60;
     let ignoring = ignoring.unwrap_or(0);
+    // A locking read: it sees what the booking that held the employee's lock just committed, which the
+    // transaction's snapshot (taken by its first plain read) would not.
     let clashes = db::query!(
-        "SELECT COUNT(*) FROM reservations
+        "SELECT reservations.id FROM reservations
          JOIN services ON services.id = reservations.service_id
          WHERE reservations.employee_id = {employee_id} AND reservations.date = {date}
            AND reservations.deleted_at IS NULL AND reservations.status <> 'cancelled'
            AND reservations.id <> {ignoring}
            AND TIME_TO_SEC(reservations.time) < {end}
-           AND TIME_TO_SEC(reservations.time) + services.duration_minutes * 60 > {start}"
+           AND TIME_TO_SEC(reservations.time) + services.duration_minutes * 60 > {start}
+         FOR UPDATE OF reservations"
     )
-    .scalar::<i64>()
+    .select()
     .await?
-    .unwrap_or(0);
+    .len();
 
     if clashes > 0 {
         return Err(Error::Overlap.into());
