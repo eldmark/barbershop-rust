@@ -17,6 +17,10 @@ import SaleForm from './components/SaleForm.vue';
 import SaleInvoice from './components/SaleInvoice.vue';
 import DashboardPanel from './components/DashboardPanel.vue';
 
+// The client portal's own pages (no sidebar).
+import PortalBooking from './portal/PortalBooking.vue';
+import PortalReservations from './portal/PortalReservations.vue';
+
 // The listing draws its icons from the library.
 library.add(fas);
 
@@ -35,6 +39,8 @@ app.component('reservations-agenda', ReservationsAgenda);
 app.component('sale-form', SaleForm);
 app.component('sale-invoice', SaleInvoice);
 app.component('dashboard-panel', DashboardPanel);
+app.component('portal-booking', PortalBooking);
+app.component('portal-reservations', PortalReservations);
 // Register your own page components here, e.g. app.component('orders-index', OrdersIndex);
 
 const root = document.getElementById('app');

@@ -46,7 +46,7 @@ async fn the_god_user_logs_in_sees_the_full_menu_and_opens_the_users_list(app: A
     app.post("/login")
         .form([("email", GOD_EMAIL), ("password", GOD_PASSWORD)])
         .await
-        .assert_redirect_to("/home")
+        .assert_redirect_to("/inicio")
         .assert_authenticated_as(&god);
 
     let home = app.get("/home").acting_as(&god).await.assert_ok().text();

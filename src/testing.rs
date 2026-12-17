@@ -19,6 +19,8 @@ pub fn configure() -> ApplicationBuilder {
             ("APP_ENV", "testing"),
             ("AUTH_LOCALE", "es"),
             ("AUTH_REGISTER", "true"),
+            ("AUTH_LAYOUT", "layouts.portal"),
+            ("AUTH_HOME", "/inicio"),
             ("CRUD_LOCALE", "es"),
             ("DEMO_PASSWORD", DEMO_PASSWORD),
             ("CSGT_GOD_ENABLED", "true"),
