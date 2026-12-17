@@ -1,0 +1,9 @@
+{% extends "layouts.portal" %}
+
+{% block title %}Mis reservas - {% endblock %}
+
+{% block content %}
+<portal-reservations
+    :reservations='{{ reservations|tojson }}'
+    csrf="{{ csrf_token() }}"></portal-reservations>
+{% endblock %}

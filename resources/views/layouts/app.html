@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+        <title>{% block title %}{% endblock %} - {{ app_name }}</title>
+        <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="/fonts/inter-tight-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+        {{ vite("resources/sass/app.scss", "resources/js/app.js") }}
+    </head>
+    <body>
+        {#- Props are JSON in single-quoted attributes (see templates.md: never put tojson in double quotes). -#}
+        <div id="app">
+            <csgt-layout
+                app-name="{{ app_name }}"
+                {% if user %}
+                :user='{{ user|tojson }}'
+                {% else %}
+                guest
+                {% endif %}
+                :menu='{{ menu|default([])|tojson }}'
+                csrf="{{ csrf_token() }}">
+                <template #title>{% block page_title %}{% endblock %}</template>
+                <template #breadcrumb>{% block breadcrumb %}{% endblock %}</template>
+                {% block content %}{% endblock %}
+                <template #footer>&copy; {{ app_name }}</template>
+            </csgt-layout>
+        </div>
+    </body>
+</html>

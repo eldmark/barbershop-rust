@@ -1,0 +1,9 @@
+{% extends "layouts.app" %}
+
+{% block title %}Reabastecer{% endblock %}
+{% block page_title %}Reabastecer{% endblock %}
+{% block breadcrumb %}<a href="/inventory/products">Productos</a>{% endblock %}
+
+{% block content %}
+    <restock-form :product='{{ product|tojson }}' csrf="{{ csrf_token() }}" return-url="/inventory/products"></restock-form>
+{% endblock %}

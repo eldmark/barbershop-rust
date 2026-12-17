@@ -1,0 +1,145 @@
+// The barbershop theme (DESIGN.md): tokens as CSS variables, then the few rules Bootstrap does not express.
+// Loaded after Bootstrap and the sidebar so these win.
+:root {
+    --bb-oxide: #{$oxide};
+    --bb-terracotta: #{$terracotta};
+    --bb-paper: #{$paper};
+    --bb-paper-2: #{$paper-2};
+    --bb-ink: #{$ink};
+    --bb-graphite: #{$graphite};
+    --bb-mute: #{$mute};
+    --bb-line: #{$line};
+    --bb-pink: #{$pink};
+    --bb-success: #{$success};
+    --bb-warning: #{$warning};
+
+    --bb-ease: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+    --bb-font-display: 'Inter Tight', 'Inter', system-ui, sans-serif;
+
+    --bs-primary: var(--bb-oxide);
+    --bs-body-bg: var(--bb-paper-2);
+    --bs-border-color: var(--bb-line);
+    --bs-border-radius: 6px;
+    --bs-focus-ring-color: rgb(198 59 30 / 100%);
+}
+
+body {
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.display-lede {
+    font-family: var(--bb-font-display);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+}
+
+// Prices, hours and amounts line up in columns.
+.tabular,
+td.text-end,
+th.text-end,
+.kpi-value {
+    font-variant-numeric: tabular-nums;
+}
+
+// Buttons: filled oxide with paper text, no shadow; the secondary is text with a growing underline.
+.btn-primary {
+    --bs-btn-color: #{$paper};
+    --bs-btn-bg: #{$oxide};
+    --bs-btn-border-color: #{$oxide};
+    --bs-btn-hover-color: #{$paper};
+    --bs-btn-hover-bg: #{darken($oxide, 8%)};
+    --bs-btn-hover-border-color: #{darken($oxide, 8%)};
+    --bs-btn-active-bg: #{darken($oxide, 12%)};
+    --bs-btn-active-border-color: #{darken($oxide, 12%)};
+    --bs-btn-disabled-bg: #{$oxide};
+    --bs-btn-disabled-border-color: #{$oxide};
+}
+
+.link-grow {
+    background: linear-gradient(currentcolor, currentcolor) left bottom / 0 1px no-repeat;
+    transition: background-size 0.35s var(--bb-ease);
+
+    &:hover,
+    &:focus-visible {
+        background-size: 100% 1px;
+    }
+}
+
+:focus-visible {
+    outline: 2px solid var(--bb-oxide);
+    outline-offset: 2px;
+}
+
+// Tables: horizontal rules only, quiet header, rows turn pink on hover.
+.table {
+    --bs-table-bg: transparent;
+
+    > :not(caption) > * > * {
+        border-bottom-width: 1px;
+    }
+
+    thead th {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        color: var(--bb-mute);
+        border-bottom-color: var(--bb-ink);
+    }
+}
+
+.card {
+    border-radius: 6px;
+    box-shadow: none;
+}
+
+// Status chips are the only pills.
+.chip {
+    display: inline-block;
+    padding: 0.1rem 0.6rem;
+    border: 1px solid currentcolor;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+
+    &.chip-pending { color: var(--bb-warning); }
+    &.chip-completed { color: var(--bb-success); }
+    &.chip-cancelled { color: var(--bb-mute); }
+}
+
+// Dashboard numbers.
+.kpi-value {
+    font-family: var(--bb-font-display);
+    font-size: 2.25rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+}
+
+.kpi-label {
+    font-size: 0.8125rem;
+    color: var(--bb-mute);
+}
+
+.home-lede {
+    max-width: 40rem;
+    padding: 2rem 0;
+
+    .display-lede {
+        font-size: clamp(2.25rem, 6vw, 4rem);
+        line-height: 0.98;
+        margin: 0.5rem 0 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

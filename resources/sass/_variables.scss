@@ -1,0 +1,70 @@
+// Bootstrap variable overrides. They must be loaded before Bootstrap (see app.scss).
+// The palette and type come from DESIGN.md: rust-red oxide, near-black ink, warm paper, 1px rules, no shadows.
+$oxide: #c63b1e;
+$terracotta: #e2754d;
+$paper: #f1efed;
+$paper-2: #f8f7f5;
+$ink: #151515;
+$graphite: #2c2c2c;
+$mute: #6b6560;
+$line: #dcd6d1;
+$pink: #fadfe8;
+$success: #2f6b4f;
+$warning: #b7791f;
+
+$primary: $oxide;
+$secondary: $graphite;
+$danger: #9c2a12;
+$info: $mute;
+$light: $paper;
+$dark: $ink;
+
+$body-bg: $paper-2;
+$body-color: $ink;
+$body-secondary-color: $mute;
+$body-tertiary-bg: $paper;
+$border-color: $line;
+$link-color: $oxide;
+$link-hover-color: darken($oxide, 8%);
+$link-decoration: none;
+
+$font-family-sans-serif: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+$headings-font-family: 'Inter Tight', 'Inter', system-ui, sans-serif;
+$headings-font-weight: 600;
+$headings-color: $ink;
+$headings-line-height: 1.05;
+$font-size-base: 0.9375rem;
+$line-height-base: 1.6;
+
+$border-radius: 6px;
+$border-radius-sm: 4px;
+$border-radius-lg: 6px;
+$border-radius-pill: 999px;
+
+$enable-shadows: false;
+$enable-gradients: false;
+$box-shadow: none;
+$box-shadow-sm: none;
+$box-shadow-lg: none;
+
+$focus-ring-width: 2px;
+$focus-ring-opacity: 1;
+$focus-ring-color: $oxide;
+$input-btn-focus-width: 2px;
+$input-btn-focus-color-opacity: 1;
+$input-focus-border-color: $oxide;
+$input-focus-box-shadow: 0 0 0 2px $oxide;
+$btn-focus-box-shadow: 0 0 0 2px $oxide;
+$btn-font-weight: 500;
+
+$card-border-color: $line;
+$card-cap-bg: transparent;
+$table-border-color: $line;
+$table-striped-bg: transparent;
+$table-hover-bg: $pink;
+$table-cell-padding-y: 0.7rem;
+$dropdown-box-shadow: none;
+$dropdown-border-color: $line;
+$modal-content-box-shadow-xs: none;
+$modal-content-box-shadow-sm-up: none;
+$list-group-border-color: $line;

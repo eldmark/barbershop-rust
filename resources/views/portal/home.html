@@ -1,0 +1,38 @@
+{% extends "layouts.portal" %}
+
+{% block title %}Corte, barba y tiempo para vos - {% endblock %}
+
+{% block content %}
+<div class="p-home">
+    <section class="p-hero" aria-labelledby="titular">
+        <p class="p-eyebrow enter" style="--i: 0">{{ app_name }}</p>
+        <h1 id="titular" class="p-display">
+            <span class="line enter" style="--i: 1">Corte, barba</span>
+            <span class="line enter" style="--i: 2">y tiempo</span>
+            <span class="line enter" style="--i: 3">para vos.</span>
+        </h1>
+        <p class="p-lede enter" style="--i: 4">Elige el servicio, el barbero y la hora. Sin llamadas, sin esperas.</p>
+        <a class="p-cta enter" style="--i: 5" href="/reservar">Reservar</a>
+    </section>
+
+    <section class="p-board" id="servicios" aria-labelledby="pizarra">
+        <h2 id="pizarra" class="p-board-title">Servicios</h2>
+        {% if services %}
+        <ol class="board">
+            <li class="board-head" aria-hidden="true"><span>Servicio</span><span>Duración</span><span>Precio</span></li>
+            {% for service in services %}
+            <li>
+                <a class="board-row" href="/reservar?servicio={{ service.id }}">
+                    <span class="board-name">{{ service.name }}</span>
+                    <span class="board-minutes tabular">{{ service.minutes }} min</span>
+                    <span class="board-price tabular">{{ service.price | money }}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ol>
+        {% else %}
+        <p class="p-empty">Pronto publicaremos los servicios.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

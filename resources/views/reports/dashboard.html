@@ -1,0 +1,9 @@
+{% extends "layouts.app" %}
+
+{% block title %}Panel{% endblock %}
+{% block page_title %}Panel{% endblock %}
+{% block breadcrumb %}Reportes{% endblock %}
+
+{% block content %}
+    <dashboard-panel :board='{{ board|tojson }}'></dashboard-panel>
+{% endblock %}
