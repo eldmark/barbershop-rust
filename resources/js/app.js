@@ -11,6 +11,7 @@ import CrudIndex from './vendor/csgt-crud/CrudIndex.vue';
 import Profile from './vendor/csgt-admin/Profile.vue';
 import RolesEdit from './vendor/csgt-admin/RolesEdit.vue';
 import UsersEdit from './vendor/csgt-admin/UsersEdit.vue';
+import RestockForm from './components/RestockForm.vue';
 
 // The listing draws its icons from the library.
 library.add(fas);
@@ -25,6 +26,7 @@ app.component('crud-form', CrudForm);
 app.component('admin-users-edit', UsersEdit);
 app.component('admin-roles-edit', RolesEdit);
 app.component('admin-profile', Profile);
+app.component('restock-form', RestockForm);
 // Register your own page components here, e.g. app.component('orders-index', OrdersIndex);
 
 const root = document.getElementById('app');

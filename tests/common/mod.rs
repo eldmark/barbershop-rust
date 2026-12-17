@@ -33,6 +33,17 @@ pub async fn user_with_role(email: &str, role: &str) -> User {
     user
 }
 
+pub const ROLES: [&str; 5] = ["admin", "manager", "employee", "cashier", "client"];
+
+/// One user per role, in the order of `ROLES`.
+pub async fn staff() -> Vec<(&'static str, User)> {
+    let mut users = Vec::new();
+    for role in ROLES {
+        users.push((role, user_with_role(&format!("{role}@x.com"), role).await));
+    }
+    users
+}
+
 /// A user who may be booked: bookings require the `employee` role.
 pub async fn employee(email: &str) -> User {
     user_with_role(email, "employee").await
