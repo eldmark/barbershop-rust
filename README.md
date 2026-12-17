@@ -23,13 +23,26 @@ The matrix is in `src/roles.rs`; the god user (`sl@barbershop.com.gt`) holds eve
 Needs Rust, Node 24 and a MySQL 8.4 (`docker compose up -d db` starts one).
 
 ```shell
-cp .env.example .env     # set DATABASE_URL (and DEMO_PASSWORD, to seed the demo users)
+cp .env.example .env     # set DATABASE_URL and DEMO_PASSWORD (seeds the demo users)
 scripts/setup.sh         # key, migrations, god user, seeders, components, assets
-cargo run                # http://localhost:8000, log in with CSGT_GOD_EMAIL and CSGT_GOD_PASSWORD from .env
+cargo run                # http://localhost:8000
 npm run dev:vite         # hot reload, in another terminal
 ```
 
-`scripts/setup.sh` never prints the god password: read it from `.env`. After editing `src/sections.rs` or `src/roles.rs`, run `cargo run -- db:seed`.
+- `/` is the public client portal (services board, three-step booking, "my reservations"); `/register` creates a client.
+- `/login` with a demo user (`admin@example.com`, `manager@example.com`, `employee@example.com`, `cashier@example.com`, `client@example.com`, all with `DEMO_PASSWORD`) or with the god user (`CSGT_GOD_EMAIL`; its password is in `.env` and is never printed). Staff land on `/home`, the panel; clients land on their reservations.
+- `scripts/setup.sh` is safe to run again. After editing `src/sections.rs` or `src/roles.rs`, run `cargo run -- db:seed`.
+
+### Configuration
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DEMO_PASSWORD` | empty | Password of every demo user. Empty seeds no demo data; leave it empty in production. |
+| `SHOP_OPEN`, `SHOP_CLOSE` | `09:00`, `19:00` | Opening hours: the slots the portal offers. |
+| `SHOP_DAYS` | `1,2,3,4,5,6` | Open days, ISO weekdays (1 is Monday, 7 is Sunday). |
+| `SHOP_SLOT_MINUTES` | `30` | Length of a slot. |
+| `SHOP_DAYS_AHEAD` | `30` | How far ahead a client can book. |
+| `SHOP_TIMEZONE` | `America/Guatemala` | Timezone of the shop's clock. |
 
 ## Docker and deployment
 
@@ -42,14 +55,16 @@ Set `APP_KEY` (`cargo run -- key:generate --show`), `APP_URL` (the app answers `
 
 ## Testing
 
-Tests need a MySQL database on port 33081 (the concurrency test also creates a `barbershop_concurrency` database next to it and empties its tables when done):
+Tests need a MySQL database (port 33081 here; any `DATABASE_URL` works) (the concurrency test also creates a `barbershop_concurrency` database next to it and empties its tables when done):
 
 ```shell
 docker run -d --name barbershop-mysql -e MYSQL_ROOT_PASSWORD=password -e MYSQL_DATABASE=laravel -p 33081:3306 mysql:8.4
 echo 'DATABASE_URL=mysql://root:password@127.0.0.1:33081/laravel' > .env.testing
-cargo test        # business rules, roles, login and menu
-npm test          # the page compiles under Vue, and the published components compile
+cargo test        # business rules, roles, portal, panel and the end-to-end flows (tests/flows.rs)
+npm test          # Vue components (panel, portal, Spanish texts) and the rendered pages compile
 ```
+
+CI (`.github/workflows/ci.yml`) runs `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` against a MySQL service, `npm test`, `npm run build` and `docker build`.
 
 ## License
 

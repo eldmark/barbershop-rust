@@ -35,6 +35,8 @@ Where each rule of `eldmark/db_barbershop` (PostgreSQL `db/init.sql`, Elysia rou
 | Any user id could be a reservation's employee | Booking and rescheduling need the chosen user to hold the `employee` role: `NotAnEmployee`, 422 | Tests: `only_a_user_with_the_employee_role_can_be_booked`, `rescheduling_to_a_user_without_the_employee_role_is_refused` |
 | `DELETE` on catalog rows (categories, suppliers, services, products) | Soft delete (`deleted_at`), never `DELETE`: sold products and past sales keep pointing at them. csgt-crud's own `destroy` hard-deletes, so the panel uses `soft_crud!` (`src/http/handlers/crud.rs`) | `deleting_a_product_that_was_sold_does_not_hit_the_foreign_keys` |
 | A product form could set `stock` | `stock` is not a form field: a new product starts at 0 (migration `default_product_stock`) and only sales, voids and `inventory.restock` change it | `the_product_form_offers_live_categories_and_suppliers_and_never_writes_stock` |
+| A sale always had a client | `sales.client_id` is nullable: a walk-in is "Consumidor final" (migration `sales_client_is_optional`) | Counter sales without a registered client | `a_walk_in_sale_has_no_client`, `a_walk_in_sale_without_client_is_listed_and_invoiced_as_final_consumer` |
+| Low stock was a fixed threshold | `products.min_stock` (default 5): the dashboard and the products list compare `stock <= min_stock` | Each product sells at its own pace | `low_stock_follows_each_products_own_minimum`, `each_product_has_its_own_low_stock_threshold_defaulting_to_five` |
 
 ## Roles and permissions
 
