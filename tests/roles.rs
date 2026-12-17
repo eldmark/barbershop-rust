@@ -12,7 +12,10 @@ async fn grants(role: &str) -> laravel::Result<Vec<String>> {
     .select()
     .await?;
 
-    rows.iter().map(|row| Ok(row.try_get("module_permission")?)).collect()
+    Ok(rows
+        .iter()
+        .map(|row| row.try_get("module_permission").unwrap())
+        .collect())
 }
 
 /// (role, permissions it holds, permissions it must not hold)

@@ -8,6 +8,8 @@ pub fn create() -> Application {
 
 /// The god user of the test database, as `csgt:god --init` would have written it to `.env`.
 pub const GOD_EMAIL: &str = "sl@barbershop.com.gt";
+/// The password of every demo user in the test database (`DEMO_PASSWORD` in `.env` for a real one).
+pub const DEMO_PASSWORD: &str = "demo-only-password-0123";
 pub const GOD_PASSWORD: &str = "test-only-god-password-0123456789";
 
 pub fn configure() -> ApplicationBuilder {
@@ -18,6 +20,7 @@ pub fn configure() -> ApplicationBuilder {
             ("AUTH_LOCALE", "es"),
             ("AUTH_REGISTER", "true"),
             ("CRUD_LOCALE", "es"),
+            ("DEMO_PASSWORD", DEMO_PASSWORD),
             ("CSGT_GOD_ENABLED", "true"),
             ("CSGT_GOD_EMAIL", GOD_EMAIL),
             ("CSGT_GOD_PASSWORD", GOD_PASSWORD),
