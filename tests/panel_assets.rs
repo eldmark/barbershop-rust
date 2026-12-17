@@ -34,3 +34,18 @@ fn the_stylesheet_declares_every_face_it_uses() {
     }
     assert!(!fonts.contains("http"), "no remote fonts");
 }
+
+/// DESIGN.md: the focus ring is oxide, 2px, in the Bootstrap variables, the global rule and the portal.
+#[test]
+fn the_focus_ring_is_oxide_everywhere() {
+    for file in ["_variables.scss", "_theme.scss", "_portal.scss"] {
+        let source = std::fs::read_to_string(format!("resources/sass/{file}")).unwrap();
+        for line in source.lines().filter(|l| l.contains("focus") || l.contains("outline: 2px")) {
+            assert!(!line.contains("terracotta") && !line.contains("226 117 77"), "{file}: {line}");
+        }
+    }
+    let theme = std::fs::read_to_string("resources/sass/_theme.scss").unwrap();
+    assert!(theme.contains("outline: 2px solid var(--bb-oxide)"));
+    let variables = std::fs::read_to_string("resources/sass/_variables.scss").unwrap();
+    assert!(variables.contains("$focus-ring-color: $oxide;"));
+}

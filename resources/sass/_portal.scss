@@ -257,7 +257,7 @@
     }
 
     &:focus-within {
-        outline: 2px solid var(--bb-terracotta);
+        outline: 2px solid var(--bb-oxide);
         outline-offset: -2px;
     }
 }
@@ -568,7 +568,7 @@
 
     .form-control:focus {
         border-color: var(--bb-ink);
-        outline: 2px solid var(--bb-terracotta);
+        outline: 2px solid var(--bb-oxide);
         outline-offset: 2px;
         box-shadow: none;
     }

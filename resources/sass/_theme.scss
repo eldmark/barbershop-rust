@@ -20,7 +20,7 @@
     --bs-body-bg: var(--bb-paper-2);
     --bs-border-color: var(--bb-line);
     --bs-border-radius: 6px;
-    --bs-focus-ring-color: rgb(226 117 77 / 100%);
+    --bs-focus-ring-color: rgb(198 59 30 / 100%);
 }
 
 body {
@@ -70,7 +70,7 @@ th.text-end,
 }
 
 :focus-visible {
-    outline: 2px solid var(--bb-terracotta);
+    outline: 2px solid var(--bb-oxide);
     outline-offset: 2px;
 }
 
