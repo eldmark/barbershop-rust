@@ -25,7 +25,7 @@
                 <a class="board-row" href="/reservar?servicio={{ service.id }}">
                     <span class="board-name">{{ service.name }}</span>
                     <span class="board-minutes tabular">{{ service.minutes }} min</span>
-                    <span class="board-price tabular">Q{{ service.price }}</span>
+                    <span class="board-price tabular">{{ service.price | money }}</span>
                 </a>
             </li>
             {% endfor %}

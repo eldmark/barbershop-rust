@@ -34,7 +34,7 @@ describe('PortalReservations', () => {
         ]);
         expect(wrapper.text()).toContain('mar 2 mar');
         expect(wrapper.text()).toContain('Ana');
-        expect(wrapper.text()).toContain('Q10.50');
+        expect(wrapper.text()).toContain('Q 10.50');
     });
 
     it('offers to move or cancel only the editable ones', () => {

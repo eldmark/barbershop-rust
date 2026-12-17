@@ -112,3 +112,11 @@ describe('the dashboard', () => {
         expect(wrapper.text()).toContain('Sin servicios vendidos.');
     });
 });
+
+describe('money', () => {
+    it('is quetzales with thousands separators', () => {
+        expect(money(1234.5)).toBe('Q 1,234.50');
+        expect(money('35')).toBe('Q 35.00');
+        expect(money(null)).toBe('Q 0.00');
+    });
+});

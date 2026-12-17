@@ -78,7 +78,10 @@ async fn the_home_is_public_has_no_sidebar_and_lists_the_services_board(app: App
     assert!(page.contains("Corte, barba") && page.contains("para vos."));
     assert!(page.contains("Reservar"));
     assert!(page.contains("45 min"));
-    assert!(page.contains("Q35.00"));
+    assert!(page.contains("Q 35.00"));
+    common::service("Peinado de gala", "1234.50", 30).await;
+    let page = app.get("/").await.assert_ok().text();
+    assert!(page.contains("Q 1,234.50"));
     assert!(page.contains("Afeitado"), "{page}");
     assert!(
         !page.contains("csgt-layout"),

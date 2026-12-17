@@ -44,7 +44,9 @@ describe('days', () => {
     });
 
     it('formats money with the quetzal sign and two decimals', () => {
-        expect(formatMoney('15')).toBe('Q15.00');
-        expect(formatMoney('35.5')).toBe('Q35.50');
+        expect(formatMoney('15')).toBe('Q 15.00');
+        expect(formatMoney('35.5')).toBe('Q 35.50');
+        expect(formatMoney('1234.5')).toBe('Q 1,234.50');
+        expect(formatMoney(0)).toBe('Q 0.00');
     });
 });

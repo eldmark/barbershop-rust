@@ -6,10 +6,11 @@ use laravel::view::minijinja::{AutoEscape, Environment, Error, Output, State, es
 /// Zero-width space: it survives HTML parsing, so Vue's compiler reads `{`, `U+200B`, `{` and no interpolation starts.
 const ZERO_WIDTH_SPACE: char = '\u{200b}';
 
-/// Registers the output formatter that stops printed values from becoming Vue interpolations.
+/// Registers the output formatter that stops printed values from becoming Vue interpolations, and the `money` filter.
 /// See docs/decisions/0001-neutralise-vue-delimiters-in-printed-values.md.
 pub fn configure(environment: &mut Environment<'static>) {
     environment.set_formatter(format);
+    environment.add_filter("money", |amount: String| crate::money::quetzales(&amount));
 }
 
 /// Breaks every `{{` in `text` by inserting a zero-width space between the braces.

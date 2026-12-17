@@ -43,7 +43,7 @@ describe('PortalBooking', () => {
 
         expect(wrapper.findAll('input[type=radio][name=service]')).toHaveLength(2);
         expect(wrapper.text()).toContain('Corte');
-        expect(wrapper.text()).toContain('Q15.00');
+        expect(wrapper.text()).toContain('Q 15.00');
         expect(wrapper.text()).toContain('30 min');
         expect(wrapper.find('[role=radiogroup][data-barber]').exists()).toBe(false);
         expect(wrapper.find('button[type=submit]').attributes('disabled')).toBeDefined();
@@ -88,7 +88,7 @@ describe('PortalBooking', () => {
         expect(summary).toContain('Ana');
         expect(summary).toContain('lun 1 mar');
         expect(summary).toContain('10:00');
-        expect(summary).toContain('Q15.00');
+        expect(summary).toContain('Q 15.00');
         expect(wrapper.find('[data-barber="7"] button[data-time="10:00"]').attributes('aria-checked')).toBe('true');
         expect(wrapper.find('button[type=submit]').attributes('disabled')).toBeUndefined();
     });

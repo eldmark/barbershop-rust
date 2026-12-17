@@ -53,4 +53,4 @@ export function formatDay(iso) {
     return `${WEEKDAYS[date.getUTCDay()]} ${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`;
 }
 
-export const formatMoney = (amount) => `Q${Number(amount).toFixed(2)}`;
+export { money as formatMoney } from '../format.js';
