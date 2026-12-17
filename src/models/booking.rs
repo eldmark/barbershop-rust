@@ -48,7 +48,7 @@ pub struct Sale {
     pub date: Date,
     #[default]
     pub total: Decimal,
-    pub client_id: u64,
+    pub client_id: Option<u64>,
     pub employee_id: u64,
     pub reservation_id: Option<u64>,
     pub created_at: Option<Timestamp>,
@@ -56,7 +56,7 @@ pub struct Sale {
     pub deleted_at: Option<Timestamp>,
 
     #[belongs_to(foreign_key = "client_id")]
-    pub client: BelongsTo<User>,
+    pub client: BelongsTo<Option<User>>,
     #[belongs_to(foreign_key = "employee_id")]
     pub employee: BelongsTo<User>,
     #[belongs_to]

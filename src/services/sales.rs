@@ -17,7 +17,8 @@ pub struct Line {
 
 pub struct NewSale {
     pub date: Date,
-    pub client_id: u64,
+    /// `None` is a walk-in ("Consumidor final").
+    pub client_id: Option<u64>,
     pub employee_id: u64,
     pub reservation_id: Option<u64>,
     pub products: Vec<Line>,
@@ -150,7 +151,7 @@ pub async fn invoice_reservation(reservation_id: u64) -> laravel::Result<Sale> {
 
     create(NewSale {
         date: laravel::time::today(),
-        client_id: reservation.client_id,
+        client_id: Some(reservation.client_id),
         employee_id: reservation.employee_id,
         reservation_id: Some(reservation_id),
         products: vec![],

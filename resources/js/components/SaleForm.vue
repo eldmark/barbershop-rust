@@ -38,7 +38,6 @@ const invalid = computed(
     () =>
         !lines.value.length ||
         lines.value.some((line) => !line.id || !(Number(line.quantity) >= 1) || shortage(line)) ||
-        !sale.client_id ||
         !sale.employee_id,
 );
 
@@ -46,7 +45,7 @@ const payload = () => {
     const pick = (kind) =>
         lines.value.filter((line) => line.kind === kind).map((line) => ({ id: Number(line.id), quantity: Number(line.quantity) }));
 
-    return { ...sale, client_id: Number(sale.client_id), employee_id: Number(sale.employee_id), products: pick('product'), services: pick('service') };
+    return { ...sale, client_id: sale.client_id ? Number(sale.client_id) : null, employee_id: Number(sale.employee_id), products: pick('product'), services: pick('service') };
 };
 
 async function submit() {
@@ -67,8 +66,8 @@ async function submit() {
         <div class="row g-3">
             <div class="col-md-4">
                 <label class="form-label" for="s-client">Cliente</label>
-                <select id="s-client" v-model="sale.client_id" class="form-select" required>
-                    <option value="" disabled>Elegí uno</option>
+                <select id="s-client" v-model="sale.client_id" class="form-select">
+                    <option value="">Consumidor final</option>
                     <option v-for="client in setup.clients" :key="client.id" :value="client.id">{{ client.name }}</option>
                 </select>
             </div>

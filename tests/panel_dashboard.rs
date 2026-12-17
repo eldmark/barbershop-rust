@@ -32,7 +32,7 @@ async fn the_numbers_come_from_the_sales_reservations_and_stock_of_the_day(_app:
     let sell = |date, products: Vec<Line>, services: Vec<Line>| {
         sales::create(NewSale {
             date,
-            client_id: client.id,
+            client_id: Some(client.id),
             employee_id: barber.id,
             reservation_id: None,
             products,

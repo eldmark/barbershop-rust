@@ -17,11 +17,10 @@ fn list_screen() -> Crud<Sale> {
     Crud::new()
         .title("Ventas")
         .module("operation.sales")
-        .relation("client", Relation::belongs_to("users", "client_id", "id"))
         .relation("employee", Relation::belongs_to("users", "employee_id", "id"))
         .field(Field::text("id").label("Folio"))
         .field(Field::text("date").label("Fecha"))
-        .field(Field::text("client.name AS client_name").label("Cliente"))
+        .field(Field::text("COALESCE((SELECT name FROM users WHERE users.id = sales.client_id), 'Consumidor final') AS client_name").label("Cliente"))
         .field(Field::text("employee.name AS employee_name").label("Atendió"))
         .field(Field::numeric("total").label("Total").decimals(2))
         .filter(Sale::active())
@@ -76,7 +75,7 @@ pub struct LineInput {
 #[validate(authenticated)]
 pub struct NewSaleInput {
     pub date: Option<Date>,
-    pub client_id: u64,
+    pub client_id: Option<u64>,
     pub employee_id: u64,
     #[serde(default)]
     pub products: Vec<LineInput>,

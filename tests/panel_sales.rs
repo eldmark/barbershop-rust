@@ -36,7 +36,7 @@ impl Shop {
     async fn sold(&self, units: i32) -> Sale {
         sales::create(NewSale {
             date: civil::date(2026, 6, 1),
-            client_id: self.client.id,
+            client_id: Some(self.client.id),
             employee_id: self.barber.id,
             reservation_id: None,
             products: vec![Line {
@@ -253,4 +253,31 @@ async fn a_voided_sale_leaves_the_list_but_its_invoice_stays_viewable(app: Appli
         .assert_ok()
         .text();
     assert!(page.contains("voided\":true") || page.contains("voided&quot;:true"));
+}
+
+#[laravel::test]
+async fn a_walk_in_sale_without_client_is_listed_and_invoiced_as_final_consumer(app: Application) {
+    let shop = shop().await;
+    let admin = common::user_with_role("jefe@x.com", "admin").await;
+
+    let created: Value = app
+        .post("/operation/sales")
+        .json(json!({"employee_id": shop.barber.id, "services": [{"id": shop.cut.id, "quantity": 1}]}))
+        .acting_as(&admin)
+        .await
+        .assert_ok()
+        .json();
+    let id = created["id"].as_u64().unwrap();
+
+    app.get(format!("/operation/sales/{id}"))
+        .acting_as(&admin)
+        .await
+        .assert_ok()
+        .assert_see("Consumidor final");
+    app.post("/operation/sales/data")
+        .json(json!({"draw": 1, "start": 0, "length": 100}))
+        .acting_as(&admin)
+        .await
+        .assert_ok()
+        .assert_see("Consumidor final");
 }

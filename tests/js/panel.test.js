@@ -38,6 +38,18 @@ describe('the sale form', () => {
         expect(wrapper.find('[data-testid=total]').text()).toBe(money(45));
     });
 
+    it('offers the final consumer and posts a sale without client', async () => {
+        const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: { id: 1 } });
+        const wrapper = mount(SaleForm, { props: { setup, csrf: 'x' } });
+        await fill(wrapper);
+        await wrapper.find('#s-client').setValue('');
+        expect(wrapper.find('#s-client').text()).toContain('Consumidor final');
+        expect(wrapper.find('button[type=submit]').attributes('disabled')).toBeUndefined();
+
+        await wrapper.find('form').trigger('submit');
+        expect(post.mock.calls[0][1].client_id).toBeNull();
+    });
+
     it('shows a stock error inline and blocks the submit', async () => {
         const wrapper = mount(SaleForm, { props: { setup, csrf: 'x' } });
         await fill(wrapper);

@@ -116,7 +116,7 @@ async fn deleting_a_product_that_was_sold_does_not_hit_the_foreign_keys(app: App
     let barber = common::employee("b@x.com").await;
     app::services::sales::create(app::services::sales::NewSale {
         date: laravel::time::civil::date(2026, 6, 1),
-        client_id: client.id,
+        client_id: Some(client.id),
         employee_id: barber.id,
         reservation_id: None,
         products: vec![app::services::sales::Line {

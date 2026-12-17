@@ -29,7 +29,7 @@ impl Shop {
     fn sale(&self, products: Vec<Line>, services: Vec<Line>) -> NewSale {
         NewSale {
             date: civil::date(2026, 6, 1),
-            client_id: self.client,
+            client_id: Some(self.client),
             employee_id: self.employee,
             reservation_id: None,
             products,
@@ -240,7 +240,7 @@ async fn invoicing_a_reservation_sells_its_service_and_completes_it(_app: Applic
     assert_eq!(sale.total, common::money("25.00"));
     assert_eq!(
         (sale.client_id, sale.employee_id, sale.reservation_id),
-        (shop.client, shop.employee, Some(reservation.id))
+        (Some(shop.client), shop.employee, Some(reservation.id))
     );
     let lines = SaleDetailService::query()
         .filter(SaleDetailService::sale_id.eq(sale.id))
@@ -357,4 +357,20 @@ async fn voiding_a_sale_with_the_same_product_twice_returns_both_lines(_app: App
     sales::void(sale.id).await.unwrap();
 
     assert_eq!(common::stock_of(&gel).await, 10);
+}
+
+#[laravel::test]
+async fn a_walk_in_sale_has_no_client(_app: Application) {
+    let shop = shop().await;
+    let cut = common::service("Cut", "25.00", 30).await;
+
+    let sale = sales::create(NewSale {
+        client_id: None,
+        ..shop.sale(vec![], vec![line(cut.id, 1)])
+    })
+    .await
+    .unwrap();
+
+    assert_eq!(sale.client_id, None);
+    assert_eq!(sale.total, common::money("25.00"));
 }

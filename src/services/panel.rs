@@ -126,10 +126,10 @@ pub struct SaleView {
 /// Fails when the database does.
 pub async fn sale(id: u64) -> laravel::Result<Option<SaleView>> {
     let Some(sale) = db::query!(
-        "SELECT sales.id, CAST(sales.date AS CHAR) AS date, sales.total, clients.name AS client,
-                clients.email AS client_email, employees.name AS employee, sales.reservation_id,
+        "SELECT sales.id, CAST(sales.date AS CHAR) AS date, sales.total, COALESCE(clients.name, 'Consumidor final') AS client,
+                COALESCE(clients.email, '') AS client_email, employees.name AS employee, sales.reservation_id,
                 sales.deleted_at IS NOT NULL AS voided
-         FROM sales JOIN users clients ON clients.id = sales.client_id JOIN users employees ON employees.id = sales.employee_id
+         FROM sales LEFT JOIN users clients ON clients.id = sales.client_id JOIN users employees ON employees.id = sales.employee_id
          WHERE sales.id = {id}"
     )
     .select_one_as::<SaleHeader>()
