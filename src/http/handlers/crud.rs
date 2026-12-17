@@ -89,3 +89,12 @@ macro_rules! soft_crud {
 }
 
 pub(crate) use soft_crud;
+
+/// Whether the logged-in user holds `permission` (the buttons a page shows follow it; the routes enforce it).
+///
+/// # Errors
+///
+/// Fails when the permission tables can't be read.
+pub async fn can(request: &Request, permission: &str) -> laravel::Result<bool> {
+    csgt_cancerbero::Cancerbero::<crate::models::User>::can(request, permission).await
+}

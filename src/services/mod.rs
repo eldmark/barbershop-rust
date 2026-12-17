@@ -2,6 +2,7 @@
 //! rules in its TypeScript services; `docs/parity.md` maps each one. Every function that writes runs in a transaction.
 
 pub mod inventory;
+pub mod panel;
 pub mod reservations;
 pub mod sales;
 

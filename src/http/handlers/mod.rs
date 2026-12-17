@@ -1,5 +1,6 @@
 pub mod catalogs;
-pub mod home;
-pub mod welcome;
 pub mod crud;
+pub mod home;
 pub mod inventory;
+pub mod operation;
+pub mod welcome;

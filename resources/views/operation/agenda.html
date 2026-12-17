@@ -1,0 +1,9 @@
+{% extends "layouts.app" %}
+
+{% block title %}Reservas{% endblock %}
+{% block page_title %}Reservas{% endblock %}
+{% block breadcrumb %}Operación{% endblock %}
+
+{% block content %}
+    <reservations-agenda :agenda='{{ agenda|tojson }}' csrf="{{ csrf_token() }}"></reservations-agenda>
+{% endblock %}

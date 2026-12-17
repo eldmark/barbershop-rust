@@ -297,7 +297,12 @@ async fn voiding_a_sale_soft_deletes_it_and_puts_the_stock_back(_app: Applicatio
     sales::void(sale.id).await.unwrap();
 
     assert_eq!(common::stock_of(&gel).await, 10);
-    let voided = Sale::query().filter(Sale::id.eq(sale.id)).first().await.unwrap().unwrap();
+    let voided = Sale::query()
+        .filter(Sale::id.eq(sale.id))
+        .first()
+        .await
+        .unwrap()
+        .unwrap();
     assert!(voided.deleted_at.is_some());
     // The lines stay as the record of what was sold.
     assert_eq!(

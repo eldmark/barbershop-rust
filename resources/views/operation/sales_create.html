@@ -1,0 +1,9 @@
+{% extends "layouts.app" %}
+
+{% block title %}Nueva venta{% endblock %}
+{% block page_title %}Nueva venta{% endblock %}
+{% block breadcrumb %}<a href="/operation/sales">Ventas</a>{% endblock %}
+
+{% block content %}
+    <sale-form :setup='{{ sale_form|tojson }}' csrf="{{ csrf_token() }}"></sale-form>
+{% endblock %}

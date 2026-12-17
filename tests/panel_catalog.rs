@@ -26,7 +26,11 @@ async fn each_screen_opens_only_for_the_roles_that_read_it(app: Application) {
             } else {
                 response.assert_status(401);
             }
-            let data = app.post(format!("{path}/data")).json(json!({"draw": 1, "start": 0, "length": 10})).acting_as(user).await;
+            let data = app
+                .post(format!("{path}/data"))
+                .json(json!({"draw": 1, "start": 0, "length": 10}))
+                .acting_as(user)
+                .await;
             assert_eq!(data.status() == 200, readers.contains(&role), "{role} on {path}/data");
         }
         app.get(*path).await.assert_redirect_to("/login");
@@ -82,9 +86,18 @@ async fn deleting_is_a_soft_delete_and_the_listing_hides_the_row(app: Applicatio
     let category = laravel::model::create!(Category { name: "Vieja" }).await.unwrap();
     let id = category.id;
 
-    app.delete(format!("/inventory/categories/{id}")).json(json!({})).acting_as(&admin).await.assert_ok();
+    app.delete(format!("/inventory/categories/{id}"))
+        .json(json!({}))
+        .acting_as(&admin)
+        .await
+        .assert_ok();
 
-    let row = Category::query().filter(Category::id.eq(id)).first().await.unwrap().unwrap();
+    let row = Category::query()
+        .filter(Category::id.eq(id))
+        .first()
+        .await
+        .unwrap()
+        .unwrap();
     assert!(row.deleted_at.is_some(), "the row stays, marked deleted");
     let listing = app
         .post("/inventory/categories/data")
@@ -106,15 +119,27 @@ async fn deleting_a_product_that_was_sold_does_not_hit_the_foreign_keys(app: App
         client_id: client.id,
         employee_id: barber.id,
         reservation_id: None,
-        products: vec![app::services::sales::Line { id: gel.id, quantity: 1 }],
+        products: vec![app::services::sales::Line {
+            id: gel.id,
+            quantity: 1,
+        }],
         services: vec![],
     })
     .await
     .unwrap();
 
-    app.delete(format!("/inventory/products/{}", gel.id)).json(json!({})).acting_as(&admin).await.assert_ok();
+    app.delete(format!("/inventory/products/{}", gel.id))
+        .json(json!({}))
+        .acting_as(&admin)
+        .await
+        .assert_ok();
 
-    let row = Product::query().filter(Product::id.eq(gel.id)).first().await.unwrap().unwrap();
+    let row = Product::query()
+        .filter(Product::id.eq(gel.id))
+        .first()
+        .await
+        .unwrap()
+        .unwrap();
     assert!(row.deleted_at.is_some());
 }
 
@@ -133,7 +158,12 @@ async fn a_service_needs_a_name_a_price_and_a_duration(app: Application) {
         .await
         .assert_ok();
 
-    let service = Service::query().filter(Service::name.eq("Barba")).first().await.unwrap().unwrap();
+    let service = Service::query()
+        .filter(Service::name.eq("Barba"))
+        .first()
+        .await
+        .unwrap()
+        .unwrap();
     assert_eq!(service.duration_minutes, 20);
 }
 
@@ -141,9 +171,16 @@ async fn a_service_needs_a_name_a_price_and_a_duration(app: Application) {
 async fn the_product_form_offers_live_categories_and_suppliers_and_never_writes_stock(app: Application) {
     let admin = common::user_with_role("a@x.com", "admin").await;
     let category = laravel::model::create!(Category { name: "Pomadas" }).await.unwrap();
-    let supplier = laravel::model::create!(Supplier { name: "Proveedor Uno" }).await.unwrap();
+    let supplier = laravel::model::create!(Supplier { name: "Proveedor Uno" })
+        .await
+        .unwrap();
 
-    let form = app.get("/inventory/products/create").acting_as(&admin).await.assert_ok().text();
+    let form = app
+        .get("/inventory/products/create")
+        .acting_as(&admin)
+        .await
+        .assert_ok()
+        .text();
     assert!(form.contains("Pomadas") && form.contains("Proveedor Uno"));
     assert!(!form.contains("\"field\":\"stock\""), "stock is not an input");
 
@@ -152,7 +189,12 @@ async fn the_product_form_offers_live_categories_and_suppliers_and_never_writes_
         .acting_as(&admin)
         .await
         .assert_ok();
-    let product = Product::query().filter(Product::name.eq("Pomada")).first().await.unwrap().unwrap();
+    let product = Product::query()
+        .filter(Product::name.eq("Pomada"))
+        .first()
+        .await
+        .unwrap()
+        .unwrap();
     assert_eq!(product.stock, 0, "a new product starts empty; restock fills it");
 
     app.put(format!("/inventory/products/{}", product.id))
@@ -169,14 +211,27 @@ async fn restocking_adds_units_for_admin_and_manager_only(app: Application) {
     let url = format!("/inventory/products/{}/restock", gel.id);
     for role in ["employee", "cashier", "client"] {
         let user = common::user_with_role(&format!("{role}@x.com"), role).await;
-        app.post(&url).json(json!({"quantity": 5})).acting_as(&user).await.assert_status(401);
+        app.post(&url)
+            .json(json!({"quantity": 5}))
+            .acting_as(&user)
+            .await
+            .assert_status(401);
         app.get(&url).acting_as(&user).await.assert_status(401);
     }
     assert_eq!(common::stock_of(&gel).await, 5);
 
     let manager = common::user_with_role("m@x.com", "manager").await;
-    app.get(&url).acting_as(&manager).await.assert_ok().assert_see("restock-form");
-    app.post(&url).json(json!({"quantity": 7})).acting_as(&manager).await.assert_ok().assert_json(json!({"stock": 12}));
+    app.get(&url)
+        .acting_as(&manager)
+        .await
+        .assert_ok()
+        .assert_see("restock-form");
+    app.post(&url)
+        .json(json!({"quantity": 7}))
+        .acting_as(&manager)
+        .await
+        .assert_ok()
+        .assert_json(json!({"stock": 12}));
     assert_eq!(common::stock_of(&gel).await, 12);
 }
 
@@ -187,7 +242,11 @@ async fn restocking_rejects_a_bad_quantity_and_an_unknown_product(app: Applicati
     let url = format!("/inventory/products/{}/restock", gel.id);
 
     for quantity in [json!(0), json!(-3), json!("x")] {
-        app.post(&url).json(json!({"quantity": quantity})).acting_as(&manager).await.assert_status(422);
+        app.post(&url)
+            .json(json!({"quantity": quantity}))
+            .acting_as(&manager)
+            .await
+            .assert_status(422);
     }
     app.post("/inventory/products/999999/restock")
         .json(json!({"quantity": 3}))

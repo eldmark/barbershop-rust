@@ -27,18 +27,37 @@ async fn crud() -> laravel::Result<Crud<Product>> {
         .relation("category", Relation::belongs_to("categories", "category_id", "id"))
         .relation("supplier", Relation::belongs_to("suppliers", "supplier_id", "id"))
         .field(Field::text("id").label("Id").editable(false))
-        .field(Field::text("name").label("Nombre").rules([Rule::Required, Rule::Max(100.0)]))
-        .field(Field::text("category.name AS category_name").label("Categoría").editable(false))
-        .field(Field::text("supplier.name AS supplier_name").label("Proveedor").editable(false))
         .field(
-            Field::numeric("price")
-                .label("Precio")
-                .decimals(2)
-                .rules([Rule::Required, Rule::Numeric, Rule::Min(0.0)]),
+            Field::text("name")
+                .label("Nombre")
+                .rules([Rule::Required, Rule::Max(100.0)]),
         )
+        .field(
+            Field::text("category.name AS category_name")
+                .label("Categoría")
+                .editable(false),
+        )
+        .field(
+            Field::text("supplier.name AS supplier_name")
+                .label("Proveedor")
+                .editable(false),
+        )
+        .field(Field::numeric("price").label("Precio").decimals(2).rules([
+            Rule::Required,
+            Rule::Numeric,
+            Rule::Min(0.0),
+        ]))
         .field(Field::numeric("stock").label("Existencias").editable(false))
-        .field(Field::combobox("category_id", categories).label("Categoría").rules([Rule::Required]))
-        .field(Field::combobox("supplier_id", suppliers).label("Proveedor").rules([Rule::Required]))
+        .field(
+            Field::combobox("category_id", categories)
+                .label("Categoría")
+                .rules([Rule::Required]),
+        )
+        .field(
+            Field::combobox("supplier_id", suppliers)
+                .label("Proveedor")
+                .rules([Rule::Required]),
+        )
         .filter(col("deleted_at").is_null())
         .extra_button(
             ExtraButton::new("/inventory/products/{id}/restock")
