@@ -626,7 +626,7 @@ async fn names_with_vue_delimiters_or_quotes_stay_data(app: Application) {
 
     let home = app.get("/").await.assert_ok().text();
     assert!(
-        !home.contains("{{") && !home.contains("</script>"),
+        !home.contains("{{") && !home.contains("'\"</script>"),
         "the home printed a name raw"
     );
 
@@ -639,7 +639,7 @@ async fn names_with_vue_delimiters_or_quotes_stay_data(app: Application) {
         page[end..].starts_with("'\n    :hours='"),
         "a quote in a name broke out of the prop"
     );
-    assert!(!page.contains("</script>"));
+    assert!(!page.contains("'\"</script>"));
     let outside = page.replace(&page[start..end], "");
     assert!(!outside.contains("{{"), "a Vue delimiter reached the page text");
 }

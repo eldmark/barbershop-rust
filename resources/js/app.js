@@ -12,6 +12,10 @@ import Profile from './vendor/csgt-admin/Profile.vue';
 import RolesEdit from './vendor/csgt-admin/RolesEdit.vue';
 import UsersEdit from './vendor/csgt-admin/UsersEdit.vue';
 
+// The client portal's own pages (no sidebar).
+import PortalBooking from './portal/PortalBooking.vue';
+import PortalReservations from './portal/PortalReservations.vue';
+
 // The listing draws its icons from the library.
 library.add(fas);
 
@@ -25,6 +29,8 @@ app.component('crud-form', CrudForm);
 app.component('admin-users-edit', UsersEdit);
 app.component('admin-roles-edit', RolesEdit);
 app.component('admin-profile', Profile);
+app.component('portal-booking', PortalBooking);
+app.component('portal-reservations', PortalReservations);
 // Register your own page components here, e.g. app.component('orders-index', OrdersIndex);
 
 const root = document.getElementById('app');

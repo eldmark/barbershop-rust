@@ -10,3 +10,6 @@
 
 // The barbershop theme goes last so it wins over Bootstrap and the sidebar.
 @import 'theme';
+
+// The client portal, scoped under `.portal`.
+@import 'portal';

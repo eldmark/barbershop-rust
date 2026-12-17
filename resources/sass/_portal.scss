@@ -1,0 +1,617 @@
+// The client portal (DESIGN.md, "Portal del cliente"): paper, ink and oxide, 1px rules, radius 0, no shadows.
+// Everything is scoped under `.portal` (the body class of layouts/portal.html), so the panel keeps its own look.
+// Fonts are referenced by family through the --bb-* tokens only.
+
+.portal {
+    --bs-body-bg: var(--bb-paper);
+    --bs-body-color: var(--bb-ink);
+    --bs-border-radius: 0;
+    --bs-border-radius-sm: 0;
+    --bs-border-radius-lg: 0;
+    --portal-gutter: 1.25rem;
+
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--bb-paper);
+    color: var(--bb-ink);
+    font-size: 1rem;
+    line-height: 1.6;
+
+    @media (min-width: 768px) {
+        --portal-gutter: 2.5rem;
+        font-size: 1.0625rem;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .tabular {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .link-grow {
+        padding: 0;
+        border: 0;
+        background-color: transparent;
+        background-image: linear-gradient(currentcolor, currentcolor);
+        background-position: left bottom;
+        background-repeat: no-repeat;
+        background-size: 0 1px;
+        font-weight: 500;
+        transition: background-size 0.35s var(--bb-ease);
+
+        &:hover,
+        &:focus-visible {
+            background-size: 100% 1px;
+        }
+    }
+}
+
+.portal-skip {
+    position: absolute;
+    left: var(--portal-gutter);
+    top: -4rem;
+    z-index: 10;
+    padding: 0.5rem 1rem;
+    background: var(--bb-ink);
+    color: var(--bb-paper) !important;
+
+    &:focus {
+        top: 0.5rem;
+    }
+}
+
+.portal-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding: 1rem var(--portal-gutter);
+    border-bottom: 1px solid var(--bb-terracotta);
+}
+
+.portal-brand {
+    font-family: var(--bb-font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+}
+
+.portal-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    font-size: 0.875rem;
+}
+
+.portal-logout {
+    display: inline;
+    margin: 0;
+}
+
+.portal-main {
+    flex: 1;
+    width: 100%;
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 2rem var(--portal-gutter) 4rem;
+}
+
+.portal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    padding: 1rem var(--portal-gutter);
+    border-top: 1px solid var(--bb-terracotta);
+    font-size: 0.8125rem;
+    color: var(--bb-mute);
+}
+
+// Headlines: Inter Tight 600, tight tracking and leading.
+.p-display,
+.p-title,
+.portal h2 {
+    font-family: var(--bb-font-display);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+}
+
+.p-display {
+    margin: 0 0 1.5rem;
+    font-size: clamp(2.5rem, 8vw + 1rem, 4rem);
+    line-height: 0.98;
+
+    .line {
+        display: block;
+    }
+}
+
+.p-title {
+    margin: 0 0 1.5rem;
+    font-size: clamp(2rem, 5vw + 1rem, 3rem);
+    line-height: 1;
+}
+
+.p-eyebrow {
+    margin: 0 0 1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--bb-mute);
+}
+
+.p-lede {
+    max-width: 28rem;
+    margin: 0 0 2rem;
+    color: var(--bb-graphite);
+}
+
+.p-empty,
+.hint {
+    color: var(--bb-mute);
+}
+
+// The one primary action: filled oxide, paper text, no shadow, square.
+.p-cta {
+    display: inline-block;
+    padding: 0.8rem 1.75rem;
+    border: 1px solid var(--bb-oxide);
+    border-radius: 0;
+    background: var(--bb-oxide);
+    color: var(--bb-paper) !important;
+    font-weight: 500;
+    line-height: 1.4;
+    transition: background-color 0.35s var(--bb-ease), border-color 0.35s var(--bb-ease);
+
+    &:hover:not(:disabled) {
+        background: #a83018;
+        border-color: #a83018;
+    }
+
+    &:disabled {
+        border-color: var(--bb-line);
+        background: var(--bb-line);
+        color: var(--bb-mute) !important;
+        cursor: not-allowed;
+    }
+}
+
+// Home: statement on the left, the board on the right from tablet up.
+.p-home {
+    display: grid;
+    gap: 3rem;
+
+    @media (min-width: 900px) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 5rem;
+        padding-top: 3rem;
+    }
+}
+
+.p-board-title {
+    margin: 0 0 1rem;
+    font-size: 1.75rem;
+}
+
+// The services board: rows made with 1px rules. Name | duration | price (right, tabular).
+.board {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--bb-terracotta);
+
+    > li {
+        margin: 0;
+    }
+}
+
+.board-head,
+.board-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4.5rem 5rem;
+    gap: 0 1rem;
+    align-items: baseline;
+}
+
+.board-head {
+    padding: 0 0 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--bb-mute);
+
+    span:nth-child(n + 2) {
+        text-align: right;
+    }
+}
+
+.board-row {
+    position: relative;
+    padding: 1rem 0.5rem;
+    margin: 0;
+    border-top: 1px solid var(--bb-terracotta);
+    cursor: pointer;
+    transition: background-color 0.35s var(--bb-ease);
+
+    &:hover,
+    &:focus-within,
+    &.selected {
+        background: var(--bb-pink);
+    }
+
+    &.selected {
+        box-shadow: none;
+        border-left: 3px solid var(--bb-oxide);
+        padding-left: calc(0.5rem - 3px + 0.5rem);
+    }
+
+    &:focus-within {
+        outline: 2px solid var(--bb-terracotta);
+        outline-offset: -2px;
+    }
+}
+
+.board-name {
+    font-weight: 500;
+    background-image: linear-gradient(currentcolor, currentcolor);
+    background-position: left bottom;
+    background-repeat: no-repeat;
+    background-size: 0 1px;
+    justify-self: start;
+    transition: background-size 0.35s var(--bb-ease);
+
+    .board-row:hover &,
+    .board-row:focus-within & {
+        background-size: 100% 1px;
+    }
+}
+
+.board-minutes,
+.board-price {
+    text-align: right;
+}
+
+.board-minutes {
+    color: var(--bb-graphite);
+    font-size: 0.9375rem;
+}
+
+.board-price {
+    font-weight: 500;
+}
+
+// Booking: steps on the left, a sticky summary on the right (below the steps on mobile).
+.booking {
+    display: grid;
+    gap: 2.5rem;
+
+    @media (min-width: 900px) {
+        grid-template-columns: minmax(0, 1fr) 21rem;
+        gap: 5rem;
+        align-items: start;
+    }
+}
+
+.step {
+    margin-bottom: 2.5rem;
+
+    h2 {
+        display: flex;
+        align-items: baseline;
+        gap: 0.75rem;
+        margin: 0 0 1rem;
+        font-size: 1.5rem;
+    }
+}
+
+.step-n {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--bb-oxide);
+    font-variant-numeric: tabular-nums;
+}
+
+.days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.day,
+.slot {
+    min-height: 2.75rem;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--bb-ink);
+    border-radius: 0;
+    background: transparent;
+    font-size: 0.9375rem;
+    transition: background-color 0.35s var(--bb-ease), color 0.35s var(--bb-ease);
+
+    &:hover {
+        background: var(--bb-pink);
+    }
+}
+
+.day[aria-pressed='true'] {
+    background: var(--bb-ink);
+    color: var(--bb-paper);
+}
+
+.day-other {
+    display: inline-flex;
+    flex-direction: column;
+    font-size: 0.8125rem;
+    color: var(--bb-mute);
+
+    input {
+        min-height: 2.75rem;
+        padding: 0.35rem 0.5rem;
+        border: 1px solid var(--bb-ink);
+        border-radius: 0;
+        background: transparent;
+        color: var(--bb-ink);
+        font: inherit;
+        font-size: 0.9375rem;
+    }
+}
+
+.barber {
+    padding: 1rem 0;
+    border-top: 1px solid var(--bb-terracotta);
+}
+
+.barber-name {
+    margin: 0 0 0.75rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+    gap: 0.5rem;
+}
+
+.slot {
+    padding: 0.35rem 0;
+    text-align: center;
+
+    &.chosen,
+    &.chosen:hover {
+        border-color: var(--bb-oxide);
+        background: var(--bb-oxide);
+        color: var(--bb-paper);
+    }
+}
+
+.summary {
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--bb-ink);
+
+    @media (min-width: 900px) {
+        position: sticky;
+        top: 1.5rem;
+    }
+
+    h2 {
+        display: flex;
+        align-items: baseline;
+        gap: 0.75rem;
+        margin: 0 0 1rem;
+        font-size: 1.5rem;
+    }
+
+    form {
+        margin: 0;
+    }
+
+    .p-cta {
+        width: 100%;
+    }
+}
+
+.summary-list {
+    margin: 0 0 1.5rem;
+
+    > div {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--bb-line);
+    }
+
+    dt {
+        font-weight: 400;
+        color: var(--bb-mute);
+    }
+
+    dd {
+        margin: 0;
+        font-weight: 500;
+        text-align: right;
+    }
+
+    .summary-total {
+        border-bottom-color: var(--bb-ink);
+
+        dd {
+            font-family: var(--bb-font-display);
+            font-size: 1.5rem;
+            letter-spacing: -0.03em;
+        }
+    }
+}
+
+.form-error {
+    margin: 0 0 1rem;
+    padding: 0.5rem 0 0.5rem 0.75rem;
+    border-left: 3px solid var(--bb-oxide);
+    color: #9c2a12;
+    font-weight: 500;
+}
+
+// My reservations: rows with rules, status as a pill chip, actions as growing-underline links.
+.mine-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+
+    .p-title {
+        margin: 0;
+    }
+}
+
+.mine-list {
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--bb-terracotta);
+}
+
+.mine-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    padding: 1rem 0;
+    border-top: 1px solid var(--bb-terracotta);
+
+    @media (min-width: 768px) {
+        grid-template-columns: 9rem minmax(0, 1fr) 8rem auto;
+    }
+
+    .chip {
+        justify-self: start;
+    }
+}
+
+.mine-when {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+}
+
+.mine-what {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1 / 2;
+
+    @media (min-width: 768px) {
+        grid-column: auto;
+    }
+}
+
+.mine-service {
+    font-weight: 500;
+}
+
+.mine-meta {
+    font-size: 0.875rem;
+    color: var(--bb-mute);
+}
+
+.mine-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    grid-column: 1 / -1;
+    font-size: 0.9375rem;
+
+    @media (min-width: 768px) {
+        grid-column: auto;
+    }
+}
+
+// The auth screens of @csgt/sidebar, wrapped for the portal look: no card, no shadow, square fields, oxide primary.
+.portal {
+    .card {
+        border: 0;
+        border-top: 2px solid var(--bb-ink);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none !important;
+    }
+
+    .card-body {
+        padding: 1.5rem 0 !important;
+    }
+
+    .form-control,
+    .form-select,
+    .btn,
+    .alert,
+    .input-group-text {
+        border-radius: 0;
+    }
+
+    .form-control {
+        border: 1px solid var(--bb-ink);
+        background: transparent;
+    }
+
+    .form-control:focus {
+        border-color: var(--bb-ink);
+        outline: 2px solid var(--bb-terracotta);
+        outline-offset: 2px;
+        box-shadow: none;
+    }
+
+    .btn-primary {
+        --bs-btn-color: var(--bb-paper);
+        --bs-btn-hover-color: var(--bb-paper);
+        --bs-btn-active-color: var(--bb-paper);
+        color: var(--bb-paper);
+        font-weight: 500;
+    }
+
+    .text-body-secondary {
+        color: var(--bb-mute) !important;
+    }
+
+    h1.h4 {
+        font-family: var(--bb-font-display);
+        font-size: 2rem;
+        letter-spacing: -0.03em;
+        text-align: left !important;
+    }
+
+    .card a:not(.btn) {
+        color: var(--bb-oxide);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}
+
+// Text enters line by line; with reduced motion it simply shows.
+@media (prefers-reduced-motion: no-preference) {
+    .enter {
+        opacity: 0;
+        transform: translateY(0.6em);
+        animation: portal-rise 0.4s var(--bb-ease) forwards;
+        animation-delay: calc(0.08s + var(--i, 0) * 0.09s);
+    }
+
+    @keyframes portal-rise {
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+}

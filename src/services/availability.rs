@@ -108,8 +108,9 @@ impl Hours {
 
     /// Whether `time` (`HH:MM`) is one of the starts the grid offers on an empty day.
     pub fn is_on_grid(&self, time: &str) -> bool {
-        clock(time)
-            .is_some_and(|minute| minute >= self.open && minute < self.close && (minute - self.open) % self.step == 0)
+        clock(time).is_some_and(|minute| {
+            minute >= self.open && minute < self.close && (minute - self.open).is_multiple_of(self.step)
+        })
     }
 
     /// The starts (`HH:MM`) at which a service of `minutes` fits that day: on the grid, no earlier than `earliest`
