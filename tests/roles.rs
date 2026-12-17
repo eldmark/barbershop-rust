@@ -28,6 +28,7 @@ const EXPECTED: &[(&str, &[&str], &[&str])] = &[
             "operation.invoices.store",
             "catalogs.services.destroy",
             "operation.sales.index",
+            "operation.sales.destroy",
             "reports.dashboard.index",
         ],
         &[
@@ -61,6 +62,7 @@ const EXPECTED: &[(&str, &[&str], &[&str])] = &[
         ],
         &[
             "operation.reservations.update",
+            "operation.sales.destroy",
             "inventory.products.update",
             "catalogs.users.index",
         ],

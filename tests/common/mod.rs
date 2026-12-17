@@ -19,6 +19,25 @@ pub async fn user(email: &str) -> User {
     .unwrap()
 }
 
+/// A user who holds the given role (seeded with the test database).
+pub async fn user_with_role(email: &str, role: &str) -> User {
+    let user = user(email).await;
+    let user_id = user.id;
+    laravel::db::query!(
+        "INSERT INTO user_roles (user_id, role_id, created_at, updated_at)
+         SELECT {user_id}, id, NOW(6), NOW(6) FROM roles WHERE name = {role}"
+    )
+    .statement()
+    .await
+    .unwrap();
+    user
+}
+
+/// A user who may be booked: bookings require the `employee` role.
+pub async fn employee(email: &str) -> User {
+    user_with_role(email, "employee").await
+}
+
 pub async fn product(name: &str, price: &str, stock: i32) -> Product {
     let category = create!(Category { name: "Cat" }).await.unwrap();
     let supplier = create!(Supplier { name: "Sup" }).await.unwrap();

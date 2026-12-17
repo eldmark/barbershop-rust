@@ -35,6 +35,10 @@ pub enum Error {
         to: ReservationStatus,
     },
 
+    #[error("The user is not an employee")]
+    #[status(422)]
+    NotAnEmployee,
+
     #[error("The employee already has a reservation at that time")]
     #[status(409)]
     Overlap,
