@@ -131,8 +131,14 @@ async fn two_bookings_for_the_same_slot_never_both_win() {
 
     for (round, (first, second)) in outcomes.iter().enumerate() {
         let won = usize::from(first.is_ok()) + usize::from(second.is_ok());
-        assert_eq!(won, 1, "round {round}: exactly one booking wins, got {first:?} and {second:?}");
+        assert_eq!(
+            won, 1,
+            "round {round}: exactly one booking wins, got {first:?} and {second:?}"
+        );
         let lost = first.as_ref().err().or(second.as_ref().err()).unwrap();
-        assert!(matches!(lost.downcast_ref::<Error>(), Some(Error::Overlap)), "the loser overlaps: {lost:?}");
+        assert!(
+            matches!(lost.downcast_ref::<Error>(), Some(Error::Overlap)),
+            "the loser overlaps: {lost:?}"
+        );
     }
 }

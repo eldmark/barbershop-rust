@@ -26,7 +26,8 @@ async fn the_font_files_and_their_licences_are_served(app: Application) {
 #[test]
 fn the_stylesheet_declares_every_face_it_uses() {
     let fonts = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/resources/sass/_fonts.scss")).unwrap();
-    let theme = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/resources/sass/_variables.scss")).unwrap();
+    let theme =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/resources/sass/_variables.scss")).unwrap();
 
     for family in ["'Inter'", "'Inter Tight'"] {
         assert!(fonts.contains(&format!("@include face({family}")) && theme.contains(family));

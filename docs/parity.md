@@ -31,7 +31,10 @@ Where each rule of `eldmark/db_barbershop` (PostgreSQL `db/init.sql`, Elysia rou
 | The client sent `unit_price` and `total` | Prices come from the catalog, the total is computed | A client must not set what it pays |
 | A sale with no lines, or a quantity of zero or less, was accepted | `EmptySale`, `InvalidQuantity` (422) | |
 | A reservation could be billed any number of times | Billing completes it, and only a pending one can be billed | Same state machine |
-| `deleteSale` removed the lines and the sale and kept the stock taken off | Not ported in B2: the sale screen (B3) will soft-delete and decide about stock. See "Open" below | |
+| `deleteSale` hard-deleted the lines and the sale and never gave the stock back | `sales::void`: soft-deletes the sale and puts every product line's quantity back on the stock in one transaction (also when the product was deleted since); the lines stay. Only `admin` and `manager` (`operation.sales.destroy`), from the invoice view or the list's delete button. A voided sale leaves the list and the dashboard; its invoice stays viewable, flagged "Anulada". A reservation the sale had completed stays completed | Hard deletion lost the record and leaked stock. Tests: `voiding_a_sale_*` in `tests/sales.rs`, `only_admin_and_manager_void_a_sale_and_the_stock_comes_back` in `tests/panel_sales.rs` |
+| Any user id could be a reservation's employee | Booking and rescheduling need the chosen user to hold the `employee` role: `NotAnEmployee`, 422 | Tests: `only_a_user_with_the_employee_role_can_be_booked`, `rescheduling_to_a_user_without_the_employee_role_is_refused` |
+| `DELETE` on catalog rows (categories, suppliers, services, products) | Soft delete (`deleted_at`), never `DELETE`: sold products and past sales keep pointing at them. csgt-crud's own `destroy` hard-deletes, so the panel uses `soft_crud!` (`src/http/handlers/crud.rs`) | `deleting_a_product_that_was_sold_does_not_hit_the_foreign_keys` |
+| A product form could set `stock` | `stock` is not a form field: a new product starts at 0 (migration `default_product_stock`) and only sales, voids and `inventory.restock` change it | `the_product_form_offers_live_categories_and_suppliers_and_never_writes_stock` |
 
 ## Roles and permissions
 
@@ -51,7 +54,7 @@ The 20 extra roles and 25 permissions of the demo data (`barber_senior`, `view_d
 |---|---|---|---|---|---|
 | `reports.dashboard` | all | index | | | |
 | `operation.reservations` | all | read | read, create, edit, complete/cancel (`update`) | read | |
-| `operation.sales` | all | read | read, create | read, create | |
+| `operation.sales` | all | read, destroy (void) | read, create | read, create | |
 | `operation.invoices` (`store`) | yes | yes | | yes | |
 | `inventory.products` | all | all | read | read | |
 | `inventory.restock` (`store`) | yes | yes | | | |
@@ -61,7 +64,23 @@ The 20 extra roles and 25 permissions of the demo data (`barber_senior`, `view_d
 | `catalogs.roles` | all | | | | |
 | `portal.reservations` | all | | | | index, create, update (own only) |
 
+## Panel screens
+
+| Screen | Route | Permission (handler path) |
+|---|---|---|
+| Categories, suppliers, products, services (csgt-crud) | `/inventory/categories`, `/inventory/suppliers`, `/inventory/products`, `/catalogs/services` | `<module>.index/data/create/store/edit/update/destroy` |
+| Restock form and action | `GET`/`POST /inventory/products/{id}/restock` | `inventory.restock.store` (declared) |
+| Agenda of a day | `GET /operation/reservations?date=` | `operation.reservations.index` |
+| Book, reschedule | `POST /operation/reservations`, `PUT /operation/reservations/{id}` | `.store`, `.update` |
+| Complete, cancel | `POST /operation/reservations/{id}/complete`, `/cancel` | `operation.reservations.update` (declared) |
+| Reservation list with filters | `GET /operation/reservations/list`, `POST .../list/data` | `operation.reservations.index`, `.data` (declared) |
+| Sales list, new sale, invoice view, void | `/operation/sales`, `/create`, `POST`, `/{id}`, `DELETE /{id}` | `operation.sales.index/data/create/store/detail/destroy` |
+| Invoice from a reservation | `POST /operation/invoices` | `operation.invoices.store` |
+| Dashboard | `GET /reports/dashboard` | `reports.dashboard.index` |
+
+`tests/panel_*.rs` check every row above for each of the five roles (401 when the role lacks the permission, a login redirect for guests). `tests/concurrency.rs` books the same barber twice on two real connections; it found that the overlap check, a plain read after the barber's row lock, read the snapshot of the transaction's first query and let both bookings in. The check is now a locking read (`FOR UPDATE OF reservations`).
+
 ## Open
 
-- Voiding a sale (the original's `deleteSale`, `softDeleteSale`, `restoreSale`) is not a service yet; whether it returns stock is a decision for B3.
+- The client portal's own-reservations rule (see above).
 - The client portal's "own reservations only" rule is enforced by the B4 handlers; `portal.reservations` grants the module.
