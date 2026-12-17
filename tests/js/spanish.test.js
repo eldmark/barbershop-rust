@@ -27,6 +27,6 @@ describe('the csgt-auth screens in Spanish', () => {
     });
 
     it('app.js installs them', () => {
-        expect(readFileSync(new URL('../../resources/js/app.js', import.meta.url), 'utf8')).toContain('app.use(CsgtSidebar, { messages })');
+        expect(readFileSync('resources/js/app.js', 'utf8')).toContain('app.use(CsgtSidebar, { messages })');
     });
 });
