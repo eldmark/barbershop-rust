@@ -18,11 +18,11 @@ Pages are server-rendered MiniJinja templates that mount Vue 3 components inside
 - `src/app.rs` — Application configuration (`Application::configure()`), migrations, auth, routing, and middleware.
 - `src/routes/` — Route definitions (`web.rs`, `api.rs`, `channels.rs`). Authenticated routes sit in the `(Authenticate, Acl::new())` group: the handler path names the permission.
 - `src/sections.rs` — The modules (`Section`s) that seeders write to the permission tables and the menu.
-- `src/roles.rs` — The five roles (admin, manager, employee, cashier, client) and their permission matrix; registration gives the client role.
+- `src/roles.rs` — The five roles (admin, manager, employee, cashier, client) and their permission matrix; registration gives the client role (a `csgt_auth::Registered` listener in `src/listeners/`).
 - `scripts/setup.sh`, `scripts/sync-skills.sh` — Project setup (never prints `CSGT_GOD_PASSWORD`) and the refresh of the package skills.
 - `Dockerfile`, `compose.yaml`, `docker/` — The image and the local/production stack.
 - `resources/js/vendor/` — Components published by `crud:publish` and `admin:publish`; refresh, do not edit.
-- `src/http/handlers/` — Request handlers organized by resource.
+- `src/http/handlers/` — Request handlers organized by resource. CRUD screens declare a `Crud` with `soft_deletes("deleted_at")` and `csgt_crud::handlers!`.
 - `src/view.rs` — MiniJinja output formatter that breaks `{{` in every printed value (Vue template injection guard).
 - `docs/decisions/` — Architecture decision records.
 - `src/http/middleware/` — Application middleware (`share_layout` gives every page the user and the menu).

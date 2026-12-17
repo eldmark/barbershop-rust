@@ -1,11 +1,9 @@
 use csgt_crud::{Crud, Field, Rule};
-use laravel::db::col;
 
-use crate::http::handlers::crud::soft_crud;
 use crate::models::Service;
 
-async fn crud() -> laravel::Result<Crud<Service>> {
-    Ok(Crud::new()
+fn crud() -> Crud<Service> {
+    Crud::new()
         .title("Servicios")
         .field(Field::text("id").label("Id").editable(false))
         .field(
@@ -24,7 +22,7 @@ async fn crud() -> laravel::Result<Crud<Service>> {
             Rule::Min(5.0),
             Rule::Max(480.0),
         ]))
-        .filter(col("deleted_at").is_null()))
+        .soft_deletes("deleted_at")
 }
 
-soft_crud!(crud, "services");
+csgt_crud::handlers!(crud);

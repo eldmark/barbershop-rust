@@ -4,13 +4,11 @@ use laravel::prelude::*;
 use serde_json::json;
 
 use crate::models::User;
-use crate::roles;
 
 /// Gives every page its layout data: the logged-in user and the menu of their roles.
 #[middleware]
 pub async fn share_layout(request: Request, next: Next) -> laravel::Result<Response> {
     if let Some(user) = request.user::<User>().await? {
-        roles::ensure_a_role(user.id).await?;
         laravel::view::share("user", json!({ "name": user.name, "email": user.email }));
         let menu = Cancerbero::<User>::menu_nodes(&request, url, str::to_owned).await?;
         laravel::view::share("menu", menu);

@@ -709,7 +709,7 @@ dependencies = [
 [[package]]
 name = "csgt-auth"
 version = "0.3.0"
-source = "git+https://github.com/softlogic-gt/ui-rust?branch=main#077439c2e4dd3eaa85e520b89187cee9dd4ede5d"
+source = "git+https://github.com/softlogic-gt/ui-rust?branch=main#7b5172d5e6242979f725ebb21c82504fee6a5700"
 dependencies = [
  "laravel-rust",
  "serde_json",
@@ -732,7 +732,7 @@ dependencies = [
 [[package]]
 name = "csgt-crud"
 version = "0.3.0"
-source = "git+https://github.com/softlogic-gt/crud-rust?branch=main#9c80017e53700afe524cfa60840f2d3fc036d123"
+source = "git+https://github.com/softlogic-gt/crud-rust?branch=main#f6d2e767d2452179dae24b3fa997528af3c0b159"
 dependencies = [
  "async-trait",
  "laravel-rust",

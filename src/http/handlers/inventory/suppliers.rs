@@ -1,11 +1,9 @@
 use csgt_crud::{Crud, Field, Rule};
-use laravel::db::col;
 
-use crate::http::handlers::crud::soft_crud;
 use crate::models::Supplier;
 
-async fn crud() -> laravel::Result<Crud<Supplier>> {
-    Ok(Crud::new()
+fn crud() -> Crud<Supplier> {
+    Crud::new()
         .title("Proveedores")
         .field(Field::text("id").label("Id").editable(false))
         .field(
@@ -18,7 +16,7 @@ async fn crud() -> laravel::Result<Crud<Supplier>> {
                 .label("Contacto")
                 .rules([Rule::Nullable, Rule::Max(150.0)]),
         )
-        .filter(col("deleted_at").is_null()))
+        .soft_deletes("deleted_at")
 }
 
-soft_crud!(crud, "suppliers");
+csgt_crud::handlers!(crud);

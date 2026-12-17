@@ -12,7 +12,7 @@ Public pages in Spanish with their own layout (`resources/views/layouts/portal.h
 | `/mis-reservas` | clients | Own reservations (`portal-reservations`) |
 | `/mis-reservas/{id}/cancelar`, `/mis-reservas/{id}/reprogramar` | clients | Cancel, move; JSON |
 
-Registration gives the client role (`roles::ensure_a_role`, called by `share_layout`). Permissions are the `portal.reservations.*` ones of `src/roles.rs`.
+Registration gives the client role (`roles::give_client_role`, called by the `csgt_auth::Registered` listener in `src/listeners/mod.rs` inside the register transaction). Permissions are the `portal.reservations.*` ones of `src/roles.rs`.
 
 ## Opening hours
 

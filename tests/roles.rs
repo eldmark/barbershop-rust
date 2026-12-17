@@ -125,7 +125,6 @@ async fn registering_creates_a_client_who_sees_only_the_portal(app: Application)
         .first()
         .await?
         .unwrap();
-    let home = app.get("/home").acting_as(&user).await.assert_ok().text();
     let roles = laravel::db::query!(
         "SELECT roles.name FROM roles JOIN user_roles ON user_roles.role_id = roles.id
          JOIN users ON users.id = user_roles.user_id WHERE users.email = 'nuevo@example.com'"
@@ -133,7 +132,12 @@ async fn registering_creates_a_client_who_sees_only_the_portal(app: Application)
     .select()
     .await?;
     let roles: Vec<String> = roles.iter().map(|row| row.try_get("name").unwrap()).collect();
-    assert_eq!(roles, ["client"]);
+    assert_eq!(
+        roles,
+        ["client"],
+        "the listener gives the role inside the register transaction"
+    );
+    let home = app.get("/home").acting_as(&user).await.assert_ok().text();
     assert!(home.contains("Mis reservas"));
     assert!(!home.contains("Ventas"));
     app.get("/catalogs/users").acting_as(&user).await.assert_status(401);

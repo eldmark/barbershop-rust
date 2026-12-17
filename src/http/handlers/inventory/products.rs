@@ -1,28 +1,11 @@
 use csgt_crud::{Crud, ExtraButton, Field, Relation, Rule};
-use laravel::db::col;
 
-use crate::http::handlers::crud::soft_crud;
 use crate::models::{Category, Product, Supplier};
 
-/// The form offers the live categories and suppliers. `stock` is shown in the listing but is not a form field:
+/// The form offers the live categories and suppliers, read on every render. `stock` is shown in the listing but is not a form field:
 /// only a sale, a void or a restock change it, so an edit can never overwrite it.
-async fn crud() -> laravel::Result<Crud<Product>> {
-    let categories = Category::query()
-        .filter(Category::active())
-        .order_by(Category::name)
-        .get()
-        .await?
-        .into_iter()
-        .map(|category| (category.id, category.name));
-    let suppliers = Supplier::query()
-        .filter(Supplier::active())
-        .order_by(Supplier::name)
-        .get()
-        .await?
-        .into_iter()
-        .map(|supplier| (supplier.id, supplier.name));
-
-    Ok(Crud::new()
+fn crud() -> Crud<Product> {
+    Crud::new()
         .title("Productos")
         .relation("category", Relation::belongs_to("categories", "category_id", "id"))
         .relation("supplier", Relation::belongs_to("suppliers", "supplier_id", "id"))
@@ -59,21 +42,41 @@ async fn crud() -> laravel::Result<Crud<Product>> {
                 .editable(false),
         )
         .field(
-            Field::combobox("category_id", categories)
+            Field::combobox_with("category_id", categories)
                 .label("Categoría")
                 .rules([Rule::Required]),
         )
         .field(
-            Field::combobox("supplier_id", suppliers)
+            Field::combobox_with("supplier_id", suppliers)
                 .label("Proveedor")
                 .rules([Rule::Required]),
         )
-        .filter(col("deleted_at").is_null())
+        .soft_deletes("deleted_at")
         .extra_button(
             ExtraButton::new("/inventory/products/{id}/restock")
                 .title("Reabastecer")
                 .icon("fa fa-boxes-stacked"),
-        ))
+        )
 }
 
-soft_crud!(crud, "products");
+async fn categories() -> laravel::Result<Vec<(String, String)>> {
+    let rows = Category::query()
+        .filter(Category::active())
+        .order_by(Category::name)
+        .get()
+        .await?;
+
+    Ok(rows.into_iter().map(|c| (c.id.to_string(), c.name)).collect())
+}
+
+async fn suppliers() -> laravel::Result<Vec<(String, String)>> {
+    let rows = Supplier::query()
+        .filter(Supplier::active())
+        .order_by(Supplier::name)
+        .get()
+        .await?;
+
+    Ok(rows.into_iter().map(|s| (s.id.to_string(), s.name)).collect())
+}
+
+csgt_crud::handlers!(crud);

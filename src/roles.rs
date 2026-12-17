@@ -135,17 +135,16 @@ pub async fn seed() -> laravel::Result<()> {
     Ok(())
 }
 
-/// Gives the client role to a user who holds no role. csgt-auth's registration inserts the user with raw SQL and
-/// fires no event to hook, so `share_layout` calls this for the logged-in user (one indexed lookup).
+/// Gives the client role to a new user. The `Registered` listener calls it inside the register transaction, so a
+/// user never exists without a role.
 ///
 /// # Errors
 ///
-/// Fails when the database does.
-pub async fn ensure_a_role(user_id: u64) -> laravel::Result<()> {
+/// Fails when the database does, which rolls the registration back.
+pub async fn give_client_role(user_id: u64) -> laravel::Result<()> {
     db::query!(
         "INSERT INTO user_roles (user_id, role_id, created_at, updated_at)
-         SELECT {user_id}, id, NOW(6), NOW(6) FROM roles WHERE name = {CLIENT}
-         AND NOT EXISTS (SELECT 1 FROM user_roles WHERE user_id = {user_id})"
+         SELECT {user_id}, id, NOW(6), NOW(6) FROM roles WHERE name = {CLIENT}"
     )
     .statement()
     .await?;
