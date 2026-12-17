@@ -26,6 +26,10 @@ export default defineConfig({
             { find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' },
         ],
     },
+    test: {
+        // The sidebar ships .vue sources: Vite must compile them in tests.
+        server: { deps: { inline: [/@csgt\/sidebar/] } },
+    },
     server: {
         host: 'localhost',
         watch: { ignored: ['**/storage/**', '**/target/**'] },

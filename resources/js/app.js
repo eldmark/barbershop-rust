@@ -4,6 +4,7 @@ import { library } from '@fortawesome/fontawesome-svg-core';
 import { fas } from '@fortawesome/free-solid-svg-icons';
 import { createApp } from 'vue';
 import CsgtSidebar from '@csgt/sidebar/vue';
+import messages from './lang/es';
 
 // Published by `laravel crud:publish` and `laravel admin:publish` (scripts/setup.sh); commit them.
 import CrudForm from './vendor/csgt-crud/CrudForm.vue';
@@ -27,7 +28,7 @@ library.add(fas);
 const app = createApp({});
 
 // Registers csgt-layout, csgt-menu, csgt-account-menu, sidebar-search and the auth screens (csgt-login, ...).
-app.use(CsgtSidebar);
+app.use(CsgtSidebar, { messages });
 
 app.component('crud-index', CrudIndex);
 app.component('crud-form', CrudForm);
