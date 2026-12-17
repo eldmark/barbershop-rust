@@ -217,7 +217,13 @@ const invoice = () =>
                     <span v-if="error" class="text-danger" role="alert">{{ error }}</span>
                 </div>
             </template>
-            <p v-else class="text-body-secondary mb-0">Esta reserva ya está cerrada.</p>
+            <template v-else>
+                <p class="text-body-secondary mb-0">Esta reserva ya está cerrada.</p>
+                <div v-if="selected.billable && agenda.can.invoice" class="d-flex gap-3 align-items-center mt-3 flex-wrap">
+                    <button class="btn btn-primary" type="button" :disabled="busy" @click="invoice">Facturar</button>
+                    <span v-if="error" class="text-danger" role="alert">{{ error }}</span>
+                </div>
+            </template>
             <button class="btn btn-link link-grow px-0 mt-2" type="button" @click="selected = null">Cerrar</button>
         </aside>
     </section>

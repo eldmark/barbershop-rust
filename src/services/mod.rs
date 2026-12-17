@@ -37,6 +37,10 @@ pub enum Error {
         to: ReservationStatus,
     },
 
+    #[error("The reservation already has a sale")]
+    #[status(409)]
+    AlreadyBilled,
+
     #[error("The user is not an employee")]
     #[status(422)]
     NotAnEmployee,

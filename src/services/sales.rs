@@ -7,7 +7,7 @@ use laravel::numeric::Decimal;
 use laravel::time::civil::Date;
 
 use super::{Error, reservations};
-use crate::models::{Product, Reservation, Sale, Service};
+use crate::models::{Product, Reservation, ReservationStatus, Sale, Service};
 
 /// A product or service line: what and how many. The price is the catalog's, never the caller's.
 pub struct Line {
@@ -33,6 +33,11 @@ pub struct NewSale {
 /// `EmptySale` without lines; `InvalidQuantity` for a quantity that is not positive; `NotFound` for an unknown
 /// product, service or reservation; `InsufficientStock`; `InvalidTransition` when the reservation is not pending.
 pub async fn create(sale: NewSale) -> laravel::Result<Sale> {
+    record(sale, true).await
+}
+
+/// `create`, where `complete_reservation` says whether the sale moves its pending reservation to completed.
+async fn record(sale: NewSale, complete_reservation: bool) -> laravel::Result<Sale> {
     if sale.products.is_empty() && sale.services.is_empty() {
         return Err(Error::EmptySale.into());
     }
@@ -94,7 +99,7 @@ pub async fn create(sale: NewSale) -> laravel::Result<Sale> {
             .await?;
         }
 
-        if let Some(reservation_id) = sale.reservation_id {
+        if let Some(reservation_id) = sale.reservation_id.filter(|_| complete_reservation) {
             reservations::complete(reservation_id).await?;
         }
         generate_invoice(sale_id).await?;
@@ -136,29 +141,60 @@ pub async fn generate_invoice(sale_id: u64) -> laravel::Result<Decimal> {
     .await
 }
 
-/// Bills a pending reservation: a sale with its service at today's catalog price, for its client and employee, and
-/// the reservation completed.
+/// Bills a reservation: a sale with its service at today's catalog price, for its client and employee. A pending
+/// reservation is completed by it; a completed one (closed without being billed) stays completed. Deliberate
+/// difference from the original, which billed pending reservations only.
+///
+/// The reservation row is locked, so two bills of it take turns and the second sees the first one's sale.
 ///
 /// # Errors
 ///
-/// `NotFound` for an unknown or deleted reservation; `InvalidTransition` unless it is pending (so it is billed once).
+/// `NotFound` for an unknown or deleted reservation; `InvalidTransition` when it is cancelled; `AlreadyBilled`
+/// when it is completed and has a sale that was not voided.
 pub async fn invoice_reservation(reservation_id: u64) -> laravel::Result<Sale> {
-    let reservation = Reservation::query()
-        .filter(Reservation::id.eq(reservation_id) & Reservation::active())
-        .first()
-        .await?
-        .ok_or(Error::NotFound("reservation"))?;
+    db::transaction(async |_| {
+        let reservation = Reservation::query()
+            .filter(Reservation::id.eq(reservation_id) & Reservation::active())
+            .lock_for_update()
+            .first()
+            .await?
+            .ok_or(Error::NotFound("reservation"))?;
+        match reservation.status {
+            ReservationStatus::Pending => {}
+            ReservationStatus::Completed => {
+                let sale = Sale::query()
+                    .filter(Sale::reservation_id.eq(reservation_id) & Sale::active())
+                    .first()
+                    .await?;
+                if sale.is_some() {
+                    return Err(Error::AlreadyBilled.into());
+                }
+            }
+            ReservationStatus::Cancelled => {
+                return Err(Error::InvalidTransition {
+                    from: reservation.status,
+                    to: ReservationStatus::Completed,
+                }
+                .into());
+            }
+        }
+        let completes = reservation.status == ReservationStatus::Pending;
 
-    create(NewSale {
-        date: laravel::time::today(),
-        client_id: Some(reservation.client_id),
-        employee_id: reservation.employee_id,
-        reservation_id: Some(reservation_id),
-        products: vec![],
-        services: vec![Line {
-            id: reservation.service_id,
-            quantity: 1,
-        }],
+        record(
+            NewSale {
+                date: laravel::time::today(),
+                client_id: Some(reservation.client_id),
+                employee_id: reservation.employee_id,
+                reservation_id: Some(reservation_id),
+                products: vec![],
+                services: vec![Line {
+                    id: reservation.service_id,
+                    quantity: 1,
+                }],
+            },
+            completes,
+        )
+        .await
     })
     .await
 }

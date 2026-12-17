@@ -275,13 +275,64 @@ async fn a_reservation_is_invoiced_once_and_never_when_cancelled(_app: Applicati
     reservations::cancel(cancelled.id).await.unwrap();
     let before = sale_count().await;
 
-    for id in [invoiced.id, cancelled.id] {
-        let error = sales::invoice_reservation(id).await.unwrap_err();
-        assert!(matches!(rule(&error), Error::InvalidTransition { .. }));
-    }
+    let error = sales::invoice_reservation(invoiced.id).await.unwrap_err();
+    assert!(matches!(rule(&error), Error::AlreadyBilled));
+    let error = sales::invoice_reservation(cancelled.id).await.unwrap_err();
+    assert!(matches!(rule(&error), Error::InvalidTransition { .. }));
     let error = sales::invoice_reservation(999_999).await.unwrap_err();
     assert!(matches!(rule(&error), Error::NotFound("reservation")));
     assert_eq!(sale_count().await, before);
+}
+
+#[laravel::test]
+async fn a_completed_reservation_without_a_sale_can_still_be_billed(_app: Application) {
+    let shop = shop().await;
+    let cut = common::service("Cut", "25.00", 30).await;
+    let reservation = shop.reservation(cut.id).await;
+    reservations::complete(reservation.id).await.unwrap();
+
+    let sale = sales::invoice_reservation(reservation.id).await.unwrap();
+
+    assert_eq!(sale.total, common::money("25.00"));
+    assert_eq!(sale.reservation_id, Some(reservation.id));
+    let after = Reservation::query()
+        .filter(Reservation::id.eq(reservation.id))
+        .first()
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(after.status, ReservationStatus::Completed);
+}
+
+#[laravel::test]
+async fn a_completed_reservation_with_a_live_sale_is_not_billed_twice(_app: Application) {
+    let shop = shop().await;
+    let cut = common::service("Cut", "25.00", 30).await;
+    let reservation = shop.reservation(cut.id).await;
+    reservations::complete(reservation.id).await.unwrap();
+    sales::invoice_reservation(reservation.id).await.unwrap();
+    let before = sale_count().await;
+
+    let error = sales::invoice_reservation(reservation.id).await.unwrap_err();
+
+    assert!(matches!(rule(&error), Error::AlreadyBilled));
+    assert_eq!(sale_count().await, before);
+}
+
+#[laravel::test]
+async fn a_reservation_whose_sale_was_voided_can_be_billed_again(_app: Application) {
+    let shop = shop().await;
+    let cut = common::service("Cut", "25.00", 30).await;
+    let reservation = shop.reservation(cut.id).await;
+    let first = sales::invoice_reservation(reservation.id).await.unwrap();
+    sales::void(first.id).await.unwrap();
+
+    let second = sales::invoice_reservation(reservation.id).await.unwrap();
+
+    assert_ne!(second.id, first.id);
+    assert_eq!(second.total, common::money("25.00"));
+    let error = sales::invoice_reservation(reservation.id).await.unwrap_err();
+    assert!(matches!(rule(&error), Error::AlreadyBilled));
 }
 
 #[laravel::test]

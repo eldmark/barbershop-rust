@@ -89,9 +89,14 @@ describe('the agenda', () => {
         date: '2026-06-01', previous: '2026-05-31', next: '2026-06-02',
         employees: [{ id: 3, name: 'Beto' }, { id: 4, name: 'Carla' }],
         clients: [{ id: 2, name: 'Ana' }], services: [{ id: 7, name: 'Corte', price: '25.00' }],
-        blocks: [{ id: 1, time: '10:00', status: 'pending', employee_id: 3, client: 'Ana', service: 'Corte', duration_minutes: 30 }],
+        blocks: [{ id: 1, time: '10:00', status: 'pending', employee_id: 3, client: 'Ana', service: 'Corte', duration_minutes: 30, billable: true }],
         can,
     });
+    const closed = (status, billable, can) => {
+        const base = agenda(can);
+        base.blocks[0] = { ...base.blocks[0], status, billable };
+        return base;
+    };
 
     it('draws a column per employee and a block with its oxide-bordered class at the right height', () => {
         const wrapper = mount(ReservationsAgenda, { props: { agenda: agenda({ create: true, update: true, invoice: true }), csrf: 'x' } });
@@ -99,6 +104,19 @@ describe('the agenda', () => {
         const block = wrapper.find('.agenda-block');
         expect(block.element.style.top).toBe('112px'); // two hours after 08:00 at 56px
         expect(wrapper.findAll('.agenda-column')[1].findAll('.agenda-block')).toHaveLength(0);
+    });
+
+    it('offers Facturar on a completed reservation that was never billed, only to who may invoice', async () => {
+        const open = async (status, billable, can) => {
+            const wrapper = mount(ReservationsAgenda, { props: { agenda: closed(status, billable, can), csrf: 'x' } });
+            await wrapper.find('.agenda-block').trigger('click');
+            return wrapper.text();
+        };
+        const may = { create: true, update: true, invoice: true };
+        expect(await open('completed', true, may)).toContain('Facturar');
+        expect(await open('completed', false, may)).not.toContain('Facturar');
+        expect(await open('cancelled', false, may)).not.toContain('Facturar');
+        expect(await open('completed', true, { ...may, invoice: false })).not.toContain('Facturar');
     });
 
     it('hides the actions the role lacks', async () => {

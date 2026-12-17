@@ -22,6 +22,8 @@ pub struct AgendaBlock {
     pub client: String,
     pub service: String,
     pub duration_minutes: u32,
+    /// Can be billed now: pending, or completed with no live sale.
+    pub billable: bool,
 }
 
 /// Active users who hold `role`, by name.
@@ -47,7 +49,9 @@ pub async fn people_with_role(role: &str) -> laravel::Result<Vec<Person>> {
 pub async fn agenda(date: Date) -> laravel::Result<Vec<AgendaBlock>> {
     db::query!(
         "SELECT reservations.id, TIME_FORMAT(reservations.time, '%H:%i') AS time, reservations.status,
-                reservations.employee_id, clients.name AS client, services.name AS service, services.duration_minutes
+                reservations.employee_id, clients.name AS client, services.name AS service, services.duration_minutes,
+                (reservations.status = 'pending' OR (reservations.status = 'completed' AND NOT EXISTS (
+                    SELECT 1 FROM sales WHERE sales.reservation_id = reservations.id AND sales.deleted_at IS NULL))) AS billable
          FROM reservations
          JOIN users clients ON clients.id = reservations.client_id
          JOIN services ON services.id = reservations.service_id

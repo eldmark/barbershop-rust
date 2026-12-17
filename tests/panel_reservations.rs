@@ -320,3 +320,48 @@ async fn invoicing_a_reservation_is_for_cashier_manager_and_admin(app: Applicati
         .await
         .assert_status(409);
 }
+
+async fn billable_in_agenda(id: u64) -> bool {
+    let blocks = app::services::panel::agenda(civil::date(2026, 6, 1)).await.unwrap();
+    blocks.iter().find(|block| block.id == id).unwrap().billable
+}
+
+#[laravel::test]
+async fn a_completed_unbilled_reservation_is_billed_over_http_once(app: Application) {
+    let shop = shop().await;
+    let cashier = common::user_with_role("cashier@x.com", "cashier").await;
+    let employee = common::user_with_role("employee@x.com", "employee").await;
+    let booked = shop.booked(10).await;
+    reservations::complete(booked.id).await.unwrap();
+
+    assert!(billable_in_agenda(booked.id).await);
+
+    app.post("/operation/invoices")
+        .json(json!({"reservation_id": booked.id}))
+        .acting_as(&employee)
+        .await
+        .assert_status(401);
+
+    let invoiced: serde_json::Value = app
+        .post("/operation/invoices")
+        .json(json!({"reservation_id": booked.id}))
+        .acting_as(&cashier)
+        .await
+        .assert_ok()
+        .json();
+    let sale = Sale::query()
+        .filter(Sale::id.eq(invoiced["sale_id"].as_u64().unwrap()))
+        .first()
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(sale.total.to_string(), "25.00");
+    assert_eq!(status_of(booked.id).await, ReservationStatus::Completed);
+
+    app.post("/operation/invoices")
+        .json(json!({"reservation_id": booked.id}))
+        .acting_as(&cashier)
+        .await
+        .assert_status(409);
+    assert!(!billable_in_agenda(booked.id).await);
+}
